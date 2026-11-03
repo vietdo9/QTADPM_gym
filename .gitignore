@@ -3,3 +3,6 @@ node_modules/
 *.log
 coverage/
 android/build/
+android/.build/
+android/release/
+/release/
