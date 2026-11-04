@@ -4,7 +4,7 @@ This is the initial integration contract for parallel feature work. Preserve leg
 
 ## Server and persistence
 
-- `server/db.mjs` exports `createPool(config = {})`, `query(sql, params)`, `withTransaction(callback)`, `getPool()`, and `closePool()`. The pool defaults to a local development connection against database `nhiptap_v2`, reads configuration from environment variables, and must never contain production defaults.
+- `server/db.mjs` exports `createPool(config = {})`, `query(sql, params)`, `withTransaction(callback)`, `getPool()`, and `closePool()`. The pool defaults to a local development connection against database `nhiptap_v2`, reads configuration from environment variables, and rejects any database name other than `nhiptap_v2`.
 - `server/state.mjs` exports `readState()`, `writeState(next)`, and `withStateTransaction(mutator)`. State APIs are async and return JSON-compatible values.
 - `server/log.mjs` exports `log(level, message, details?)` and `requestLogger(req, res, next)`.
 - `server/http.mjs` owns HTTP routing and JSON/static response helpers. It composes feature modules and retains baseline routes.
@@ -25,3 +25,4 @@ This is the initial integration contract for parallel feature work. Preserve leg
 - `npm test` is the canonical verification command. DB integration tests must be explicitly gated by environment and use only `nhiptap_v2`.
 - `.env.example` documents local-only settings without secret values. `npm start` launches the local demo server on port 8791 unless overridden.
 - Android wrapper sources remain in `android/`; build scripts must reference the local server and document prerequisites.
+
