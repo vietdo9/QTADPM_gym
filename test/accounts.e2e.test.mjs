@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
-
-const baseURL = process.env.NHIPTAP_E2E_URL?.replace(/\/+$/, '');
+import {assertLocalE2EURL, e2eBaseURL} from '../test-support/e2e-config.mjs';
 
 test('account authorization, password rotation, and logout work through the HTTP API', {
-  skip: !baseURL && 'Set NHIPTAP_E2E_URL to run against a local Nhịp Tập server.'
+  skip: !e2eBaseURL && 'Set NHIPTAP_E2E_URL to run against a local Nhịp Tập server.'
 }, async () => {
+  const baseURL = assertLocalE2EURL();
   const username = `nt${Date.now().toString(36)}${randomBytes(5).toString('hex')}`;
   const initialPassword = randomBytes(24).toString('base64url');
   const nextPassword = randomBytes(24).toString('base64url');
