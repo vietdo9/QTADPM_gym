@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {initialState,weekDays} from '../web/model.mjs';
+import {coach} from '../server/coach.mjs';
+
+const valid=value=>async()=>({ok:true,json:async()=>({output:[{content:[{type:'output_text',text:JSON.stringify(value)}]}]})});
+const response=(value,ok=true)=>({ok,json:async()=>({output:[{content:[{type:'output_text',text:JSON.stringify(value)}]}]})});
+
+test('AI validates mode and requires a configured server key without calling the provider',async()=>{
+  let called=false;
+  const request=async()=>{called=true;return response({});};
+  await assert.rejects(coach('other',initialState(),{request}),{status:400});
+  await assert.rejects(coach('plan',initialState(),{request,key:''}),{status:503});
+  assert.equal(called,false);
+});
+
+test('AI plan request uses strict schema, disables storage, limits exercises, and sorts the accepted plan',async()=>{
+  const state=initialState();
+  const plan=[...state.plan].reverse();
+  let sent;
+  const result=await coach('plan',state,{key:'mock-key',model:'test-model',request:async(url,options)=>{
+    sent={url,options};return response({message:'  Phù hợp với thời lượng của bạn.  ',plan});
+  }});
+  assert.equal(sent.url,'https://api.openai.com/v1/responses');
+  assert.equal(sent.options.method,'POST');
+  assert.equal(sent.options.headers.Authorization,'Bearer mock-key');
+  const body=JSON.parse(sent.options.body);
+  assert.equal(body.store,false);
+  assert.equal(body.model,'test-model');
+  assert.equal(body.text.format.strict,true);
+  assert.equal(body.text.format.schema.additionalProperties,false);
+  assert.equal(result.message,'Phù hợp với thời lượng của bạn.');
+  assert.deepEqual(result.plan.map(day=>day.day),[...result.plan.map(day=>day.day)].sort((a,b)=>a-b));
+  const input=JSON.parse(body.input);
+  assert.equal('sessions' in input,false);
+  assert.equal('row' in input.allowed,false);
+});
+
+test('AI review sends only this week’s selected workout fields and returns a validated next plan',async()=>{
+  const state=initialState();
+  const day=weekDays()[0].key;
+  state.history=[{id:'private',date:day,difficulty:'Vừa',title:'private title',accountId:'private account',items:[{exercise:'squat',sets:[{reps:10,kg:20,comment:'private'}]}]}];
+  let sent;
+  const result=await coach('review',state,{key:'mock-key',request:async(url,options)=>{
+    sent=JSON.parse(options.body);return response({message:'Tuần này có một buổi đã ghi. Tăng dần tải ở buổi kế tiếp.',plan:state.plan});
+  }});
+  const input=JSON.parse(sent.input);
+  assert.equal(input.sessions.length,1);
+  assert.deepEqual(Object.keys(input.sessions[0]),['date','difficulty','items']);
+  assert.deepEqual(Object.keys(input.sessions[0].items[0].sets[0]),['reps','kg']);
+  assert.equal(JSON.stringify(input).includes('private'),false);
+  assert.match(result.message,/một buổi/);
+});
+
+test('AI rejects malformed, out-of-equipment and extra-field proposals',async()=>{
+  const state=initialState();
+  const bad=[
+    {message:'',plan:state.plan},
+    {message:'Lịch',plan:[null]},
+    {message:'Lịch',plan:state.plan.slice(0,1)},
+    {message:'Lịch',plan:state.plan.map(day=>({...day,exercises:[{exercise:'row',sets:2,reps:10}]}))},
+    {message:'Lịch',plan:state.plan,extra:'unexpected'},
+    {message:'Lịch',plan:state.plan.map(day=>({...day,extra:true}))}
+  ];
+  for(const value of bad)await assert.rejects(coach('plan',state,{key:'mock-key',request:valid(value)}),{status:502});
+});
+
+test('AI hides provider and parse errors behind a stable service response',async()=>{
+  const state=initialState();
+  await assert.rejects(coach('plan',state,{key:'mock-key',request:async()=>{throw Error('private provider detail');}}),{status:502,message:'AI chưa trả về giáo án hợp lệ. Hãy thử lại hoặc dùng lịch mẫu.'});
+  await assert.rejects(coach('plan',state,{key:'mock-key',request:async()=>response({},false)}),{status:502});
+  await assert.rejects(coach('plan',state,{key:'mock-key',request:async()=>({ok:true,json:async()=>({output:[]})})}),{status:502});
+});
