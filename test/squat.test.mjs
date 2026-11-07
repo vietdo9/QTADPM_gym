@@ -48,5 +48,3 @@ test('invalid angle samples cannot perturb a completed repetition',()=>{
   [NaN,Infinity,-1].forEach((angle,i)=>counter.push(angle,700+i*100));
   assert.equal(counter.reps.length,1);
 });
-
-

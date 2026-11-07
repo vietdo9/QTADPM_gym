@@ -63,4 +63,3 @@ Invoke-BuildTool $java @('-jar',"$tools\lib\apksigner.jar",'sign','--ks',$key,'-
     '--key-pass','pass:android','--out',$apk,"$build\aligned.apk")
 Invoke-BuildTool $java @('-jar',"$tools\lib\apksigner.jar",'verify','--verbose',$apk)
 Write-Output $apk
-
