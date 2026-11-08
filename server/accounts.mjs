@@ -31,8 +31,11 @@ export async function passwordHash(password) {
   return salt+':'+(await derive(password,salt,32)).toString('hex');
 }
 async function checkPassword(password,value) {
-  const [salt,encoded] = value?.split(':') ?? ['dummy-auth-salt','0'.repeat(64)];
-  return timingSafeEqual(await derive(password,salt,32),Buffer.from(encoded,'hex')) && Boolean(value);
+  const [salt,encoded] = typeof value==='string' ? value.split(':') : [];
+  const valid = /^[a-f0-9]{32}$/.test(salt??'') && /^[a-f0-9]{64}$/.test(encoded??'');
+  const actual = await derive(password,valid?salt:'dummy-auth-salt',32);
+  const expected = Buffer.from(valid?encoded:'0'.repeat(64),'hex');
+  return timingSafeEqual(actual,expected) && valid;
 }
 
 export async function insertAccount(db,fields,role) {

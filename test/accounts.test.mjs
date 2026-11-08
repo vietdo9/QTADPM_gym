@@ -66,6 +66,13 @@ test('registration, login, session identity, and logout form one token lifecycle
   await assert.rejects(login(pool, {username: 'mai_01', password: 'wrong-password'}), error => error.status === 401);
 });
 
+test('login treats a malformed stored password hash as an authentication failure', async () => {
+  const pool = new AccountPool();
+  pool.accounts.push({id: 'damaged', username: 'mai_01', name: 'Mai', role: 'member', hash: 'broken:hash'});
+  await assert.rejects(login(pool, {username: 'mai_01', password: 'sample-pass-2026'}),
+    error => error instanceof HttpError && error.status === 401);
+});
+
 class AccountPool {
   accounts = [];
   tokens = [];
