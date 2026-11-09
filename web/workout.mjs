@@ -1,9 +1,10 @@
 import {catalog,difficulties,localDay} from './model.mjs';
 import {choices,esc,formAction,issueBox,pageHead} from './ui.mjs';
+import {MAX_SETS_PER_EXERCISE,REST_PRESETS,formatRestClock,normalizeSetCount,secondsRemaining,validSetInput} from './workout_state.mjs';
 
 export function makeDraft(plan) {
   return {title:plan.title,rest:60,restUntil:0,difficulty:'Vừa',items:plan.exercises.map(item=>({
-    exercise:item.exercise,defaultReps:item.reps,sets:Array.from({length:item.sets},()=>({reps:item.reps,kg:0,done:false}))
+    exercise:item.exercise,defaultReps:item.reps,sets:Array.from({length:normalizeSetCount(item.sets)},()=>({reps:item.reps,kg:0,done:false}))
   }))};
 }
 export function attachSquats(draft,count) {
@@ -23,14 +24,14 @@ export function mountWorkout(root,ctx) {
   function draw() {
     root.innerHTML=pageHead(esc(draft.title),'Đánh dấu những hiệp đã tập và lưu kết quả.')+`<div class="card rest-bar">
       <div><small>Giờ nghỉ</small><output data-clock></output></div>
-      <label>Thời lượng<select data-rest-duration>${[30,45,60,90,120].map(time=>`<option value="${time}" ${draft.rest===time?'selected':''}>${time} giây</option>`).join('')}</select></label>
+      <label>Thời lượng<select data-rest-duration>${REST_PRESETS.map(time=>`<option value="${time}" ${draft.rest===time?'selected':''}>${time} giây</option>`).join('')}</select></label>
       <button class="secondary" data-start-rest>Bắt đầu nghỉ</button></div>
       <form data-workout class="form-stack">${draft.items.map((item,i)=>`<fieldset class="card workout-item">
         <legend>${esc(catalog[item.exercise][0])}</legend>${item.sets.map((set,j)=>`<div class="set-row" data-i="${i}" data-j="${j}">
           <label class="check-set"><input type="checkbox" data-kind="done" ${set.done?'checked':''}> Hiệp ${j+1}</label>
           <label>Lần lặp<input type="number" data-kind="reps" min="1" max="200" step="1" value="${set.reps}" required></label>
           <label>Mức tạ (kg)<input type="number" data-kind="kg" min="0" max="500" step="0.25" value="${set.kg}" required></label></div>`).join('')}
-        <div class="actions"><button type="button" class="secondary" data-add-set="${i}" ${item.sets.length>=10?'disabled':''}>Thêm hiệp</button>
+        <div class="actions"><button type="button" class="secondary" data-add-set="${i}" ${item.sets.length>=MAX_SETS_PER_EXERCISE?'disabled':''}>Thêm hiệp</button>
         <button type="button" class="text-action" data-remove-set="${i}" ${item.sets.length<=1?'disabled':''}>Bớt hiệp</button>
         ${item.exercise==='squat'?'<a class="text-action" href="#camera">Đếm squat qua camera</a>':''}</div></fieldset>`).join('')}
       ${choices('Cảm nhận','difficulty',difficulties.map(value=>[value,value]),draft.difficulty)}
@@ -46,7 +47,7 @@ export function mountWorkout(root,ctx) {
         if (input.type==='checkbox') {
           target.done=input.checked;
           if (target.done) draft.restUntil=Date.now()+draft.rest*1000;
-        } else if (input.validity.valid) target[input.dataset.kind]=input.valueAsNumber;
+        } else if (input.validity.valid&&validSetInput(input.dataset.kind,input.valueAsNumber)) target[input.dataset.kind]=input.valueAsNumber;
       } else if (input.name==='difficulty') draft.difficulty=input.value;
       ctx.saveDraft();
     });
@@ -79,8 +80,8 @@ export function mountWorkout(root,ctx) {
   function clock() {
     const output=root.querySelector('[data-clock]');
     if(!output)return;
-    const remaining=Math.max(0,Math.ceil((draft.restUntil-Date.now())/1000));
-    const value=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
+    const remaining=secondsRemaining(draft.restUntil);
+    const value=formatRestClock(remaining);
     if(output.textContent!==value)output.textContent=value;
   }
   draw();
