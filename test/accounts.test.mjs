@@ -10,9 +10,16 @@ test('account fields normalize usernames and retain a trimmed display name', () 
   });
 });
 
+test('account fields accept exact username and display-name length boundaries', () => {
+  assert.equal(accountFields({username: 'a'.repeat(30), name: 'n'.repeat(60), password: 'password123'}, true).username.length, 30);
+  assert.equal(accountFields({username: 'abc', name: ' n ', password: 'password123'}, true).name, 'n');
+});
+
 test('account fields reject invalid usernames, blank names, and weak required passwords', () => {
   for (const fields of [
     {username: 'ab', name: 'Mai', password: 'password123'},
+    {username: 'a'.repeat(31), name: 'Mai', password: 'password123'},
+    {username: 'valid_user', name: 'n'.repeat(61), password: 'password123'},
     {username: 'a user', name: 'Mai', password: 'password123'},
     {username: 'valid_user', name: '  ', password: 'password123'},
     {username: 'valid_user', name: 'Mai', password: 'short'}
