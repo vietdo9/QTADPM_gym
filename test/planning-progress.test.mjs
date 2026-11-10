@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {defaults,defaultPlan,weekDays} from '../web/model.mjs';
-import {readProfile,replacePlanDay} from '../web/planning.mjs';
+import {readProfile,replacePlanDay,requestCoach} from '../web/planning.mjs';
 import {summarizeWeek} from '../web/progress.mjs';
 
 const session=(date,id,sets=1)=>({id,date,at:`${date}T12:00:00.000Z`,title:'Buổi tập',difficulty:'Vừa',items:[{exercise:'squat',sets:Array.from({length:sets},()=>({reps:10,kg:20}))}]});
@@ -43,4 +43,23 @@ test('weekly summary counts scheduled training days, volume and out-of-plan sess
   assert.equal(result.completionRate,33);
   assert.equal(result.days[3].scheduled,false);
   assert.equal(result.records.some(item=>item.id==='older'),false);
+});
+
+test('duplicate coach actions share one request and one proposal',async()=>{
+  globalThis.location={hash:'#progress'};
+  let calls=0,flushes=0,proposal;
+  let finish;
+  const ctx={flush:async()=>{flushes++;},api:()=>{calls++;return new Promise(resolve=>{finish=resolve;});},setProposal:value=>proposal=value,render(){}};
+  const button={disabled:false,textContent:'Create'};
+  const first=requestCoach(ctx,'plan',button);
+  const duplicate=requestCoach(ctx,'plan',button);
+  assert.equal(first,duplicate);
+  await Promise.resolve();
+  assert.equal(calls,1);
+  assert.equal(flushes,1);
+  finish({message:'ok'});
+  await first;
+  assert.equal(proposal.message,'ok');
+  assert.equal(location.hash,'plan');
+  assert.equal(button.disabled,true);
 });

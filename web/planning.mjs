@@ -50,19 +50,27 @@ function renderDays(plan,editable) {
     <button class="secondary" data-edit-plan="${index}">Chỉnh buổi</button></div>`:''}</article>`).join('')}</div>`;
 }
 
-export async function requestCoach(ctx,mode,button) {
-  button.disabled=true;
-  button.textContent='Đang tạo đề xuất…';
-  try {
-    await ctx.flush();
-    ctx.setProposal(await ctx.api('coach',{mode}));
-    location.hash='plan';
-    ctx.render();
-  } catch(error) {
-    ctx.notify(error.message);
-    button.disabled=false;
-    button.textContent=mode==='review'?'Tổng kết tuần bằng AI':'Tạo giáo án bằng AI';
-  }
+const coachRequests=new WeakMap();
+export function requestCoach(ctx,mode,button) {
+  if(coachRequests.has(button))return coachRequests.get(button);
+  const request=(async()=>{
+    button.disabled=true;
+    button.textContent='Đang tạo đề xuất…';
+    try {
+      await ctx.flush();
+      ctx.setProposal(await ctx.api('coach',{mode}));
+      location.hash='plan';
+      ctx.render();
+    } catch(error) {
+      ctx.notify(error.message);
+      button.disabled=false;
+      button.textContent=mode==='review'?'Tổng kết tuần bằng AI':'Tạo giáo án bằng AI';
+    } finally {
+      coachRequests.delete(button);
+    }
+  })();
+  coachRequests.set(button,request);
+  return request;
 }
 
 export function mountPlan(root,ctx) {
