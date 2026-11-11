@@ -56,13 +56,16 @@ export function requestCoach(ctx,mode,button) {
   const request=(async()=>{
     button.disabled=true;
     button.textContent='Đang tạo đề xuất…';
+    const route=location.hash;
     try {
       await ctx.flush();
-      ctx.setProposal(await ctx.api('coach',{mode}));
+      const proposal=await ctx.api('coach',{mode});
+      if(location.hash!==route)return;
+      ctx.setProposal(proposal);
       location.hash='plan';
       ctx.render();
     } catch(error) {
-      ctx.notify(error.message);
+      ctx.notify(error?.message||'Không thể tạo đề xuất lúc này.');
       button.disabled=false;
       button.textContent=mode==='review'?'Tổng kết tuần bằng AI':'Tạo giáo án bằng AI';
     } finally {
