@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {formatRestClock,normalizeRestDuration,normalizeSetCount,secondsRemaining,validSetInput} from '../web/workout_state.mjs';
+import {formatRestClock,normalizeRestDuration,normalizeSetCount,restDeadline,secondsRemaining,validSetInput} from '../web/workout_state.mjs';
 
 test('set counts stay within the supported range and reject fractions',()=>{
   assert.equal(normalizeSetCount(0),1);
@@ -26,4 +26,6 @@ test('rest duration only persists a supported preset',()=>{
   assert.equal(normalizeRestDuration('90'),90);
   assert.equal(normalizeRestDuration(73),60);
   assert.equal(normalizeRestDuration(NaN),60);
+  assert.equal(restDeadline(45,1000),46000);
+  assert.equal(restDeadline(73,1000),61000);
 });
