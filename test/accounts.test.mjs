@@ -95,10 +95,18 @@ test('login treats a malformed stored password hash as an authentication failure
     error => error instanceof HttpError && error.status === 401);
 });
 
+test('login rejects malformed credentials before querying account records', async () => {
+  const pool = new AccountPool();
+  await assert.rejects(login(pool, {username: 'x'.repeat(5000), password: 'short'}),
+    error => error instanceof HttpError && error.status === 401);
+  assert.deepEqual(pool.queries, []);
+});
+
 class AccountPool {
   accounts = [];
   tokens = [];
   preferences = new Map();
+  queries = [];
 
   async getConnection() {
     const snapshot = structuredClone({accounts: this.accounts, tokens: this.tokens, preferences: [...this.preferences]});
@@ -116,6 +124,7 @@ class AccountPool {
   }
 
   async execute(sql, params = []) {
+    this.queries.push(sql);
     if (sql.startsWith('INSERT INTO rb_accounts')) {
       const [id, username, name, hash, role] = params;
       if (this.accounts.some(account => account.username === username)) throw Object.assign(new Error(), {code: 'ER_DUP_ENTRY'});
