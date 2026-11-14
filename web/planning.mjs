@@ -7,7 +7,7 @@ const pairs = values=>values.map(value=>[value,value]);
 
 export function readProfile(data) {
   if(!data||typeof data!=='object')throw Error('Kiểm tra mục tiêu, dụng cụ, số buổi và thời lượng mỗi buổi.');
-  const profile={...data,days:Number(data.days),minutes:Number(data.minutes)};
+  const profile={goal:data.goal,level:data.level,gear:data.gear,days:Number(data.days),minutes:Number(data.minutes)};
   if(!validProfile(profile))throw Error('Kiểm tra mục tiêu, dụng cụ, số buổi và thời lượng mỗi buổi.');
   return profile;
 }

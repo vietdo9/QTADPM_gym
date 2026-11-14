@@ -10,6 +10,7 @@ test('profile form converts numbers and rejects invalid choices and bounds',()=>
   const value=readProfile({...defaults,days:'4',minutes:'45'});
   assert.equal(value.days,4);
   assert.equal(value.minutes,45);
+  assert.equal(Object.hasOwn(readProfile({...defaults,unexpected:'injected'}),'unexpected'),false);
   assert.throws(()=>readProfile({...defaults,days:'0'}),/Kiểm tra/);
   assert.throws(()=>readProfile({...defaults,gear:'unknown'}),/Kiểm tra/);
   assert.throws(()=>readProfile(null),/Kiểm tra/);
