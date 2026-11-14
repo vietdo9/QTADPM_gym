@@ -1,6 +1,6 @@
 import {catalog,difficulties,localDay} from './model.mjs';
 import {choices,esc,formAction,issueBox,pageHead} from './ui.mjs';
-import {MAX_SETS_PER_EXERCISE,REST_PRESETS,formatRestClock,normalizeRestDuration,normalizeSet,normalizeSetCount,restDeadline,secondsRemaining,validSetInput} from './workout_state.mjs';
+import {REST_PRESETS,canAddSet,canRemoveSet,formatRestClock,normalizeRestDuration,normalizeSet,normalizeSetCount,restDeadline,secondsRemaining,validSetInput} from './workout_state.mjs';
 
 export function makeDraft(plan) {
   return {title:plan.title,rest:60,restUntil:0,difficulty:'Vừa',items:plan.exercises.map(item=>({
@@ -32,8 +32,8 @@ export function mountWorkout(root,ctx) {
           <label class="check-set"><input type="checkbox" data-kind="done" ${set.done?'checked':''}> Hiệp ${j+1}</label>
           <label>Lần lặp<input type="number" data-kind="reps" min="1" max="200" step="1" value="${set.reps}" required></label>
           <label>Mức tạ (kg)<input type="number" data-kind="kg" min="0" max="500" step="0.25" value="${set.kg}" required></label></div>`).join('')}
-        <div class="actions"><button type="button" class="secondary" data-add-set="${i}" ${item.sets.length>=MAX_SETS_PER_EXERCISE?'disabled':''}>Thêm hiệp</button>
-        <button type="button" class="text-action" data-remove-set="${i}" ${item.sets.length<=1?'disabled':''}>Bớt hiệp</button>
+        <div class="actions"><button type="button" class="secondary" data-add-set="${i}" ${canAddSet(item.sets)?'':'disabled'}>Thêm hiệp</button>
+        <button type="button" class="text-action" data-remove-set="${i}" ${canRemoveSet(item.sets)?'':'disabled'}>Bớt hiệp</button>
         ${item.exercise==='squat'?'<a class="text-action" href="#camera">Đếm squat qua camera</a>':''}</div></fieldset>`).join('')}
       ${choices('Cảm nhận','difficulty',difficulties.map(value=>[value,value]),draft.difficulty)}
       ${issueBox}<div class="actions"><button class="primary" type="submit">Lưu buổi tập</button><button type="button" class="secondary" data-discard>Bỏ buổi</button></div></form>`;
@@ -57,9 +57,11 @@ export function mountWorkout(root,ctx) {
       const remove=event.target.closest('[data-remove-set]');
       if(add){
         const item=draft.items[Number(add.dataset.addSet)];
+        if(!item||!canAddSet(item.sets))return;
         item.sets.push({reps:item.defaultReps,kg:item.sets.at(-1)?.kg||0,done:false});
       }else if(remove){
         const item=draft.items[Number(remove.dataset.removeSet)];
+        if(!item||!canRemoveSet(item.sets))return;
         if(item.sets.at(-1).done&&!window.confirm('Bỏ hiệp đã ghi này?'))return;
         item.sets.pop();
       }else if(event.target.closest('[data-discard]')){
