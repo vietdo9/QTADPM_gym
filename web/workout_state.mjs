@@ -9,6 +9,10 @@ export function canRemoveSet(sets) {
   return Array.isArray(sets) && sets.length > 1;
 }
 
+export function lastSetRequiresConfirmation(sets) {
+  return canRemoveSet(sets) && sets.at(-1).done === true;
+}
+
 export function normalizeSetCount(value) {
   const count = Number(value);
   return Number.isInteger(count) ? Math.max(1, Math.min(MAX_SETS_PER_EXERCISE, count)) : 1;
