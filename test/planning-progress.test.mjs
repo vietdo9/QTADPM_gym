@@ -53,6 +53,8 @@ test('history filters validate calendar dates and inclusive boundaries',()=>{
   assert.deepEqual(filterHistory(history,{from:'2026-12-01',to:'2026-12-01'}).map(item=>item.id),['one']);
   assert.deepEqual(filterHistory(history,{from:'2026-02-30'}),[]);
   assert.deepEqual(filterHistory(history,{from:'2026-12-02',to:'2026-12-01'}),[]);
+  assert.deepEqual(filterHistory(history,{exercise:'unknown'}),[]);
+  assert.deepEqual(filterHistory(null),[]);
 });
 
 test('duplicate coach actions share one request and one proposal',async()=>{
