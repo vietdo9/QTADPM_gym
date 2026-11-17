@@ -74,6 +74,15 @@ test('administrator can create, audit, and remove a synthetic account', {
     assert.equal(validHistory.data.account.id, created.id);
     assert.deepEqual(validHistory.data.sessions, []);
 
+    const wrongConfirmation = await request('admin/remove', {
+      token: adminToken,
+      body: {id: created.id, confirmation: member.username.toUpperCase()}
+    });
+    assert.equal(wrongConfirmation.status, 400, 'deletion requires the exact account username');
+    const afterRejectedRemoval = await request('admin/accounts', {token: adminToken});
+    assert.ok(afterRejectedRemoval.data.accounts.some(account => account.id === created.id),
+      'a rejected confirmation leaves the account intact');
+
     const impossibleHistory = await request('admin/history', {
       token: adminToken,
       body: {id: created.id, from: '2026-02-30', to: '2026-03-01'}
