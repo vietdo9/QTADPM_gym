@@ -31,6 +31,12 @@ test('account authorization, password rotation, and logout work through the HTTP
   const firstToken = created.data.token;
   assert.match(firstToken, /^[A-Za-z0-9_-]{43}$/);
 
+  const duplicate = await request('register', {
+    body: {username:` ${username.toUpperCase()} `, name:'Duplicate Account',
+      password:initialPassword, confirm:initialPassword}
+  });
+  assert.equal(duplicate.status, 409, 'normalized usernames remain unique through the HTTP API');
+
   const activeSession = await request('session', {token: firstToken});
   assert.equal(activeSession.status, 200);
   assert.equal(activeSession.data.account.id, created.data.account.id);
