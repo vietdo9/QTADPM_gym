@@ -57,6 +57,14 @@ test('history filters validate calendar dates and inclusive boundaries',()=>{
   assert.deepEqual(filterHistory(null),[]);
 });
 
+test('weekly ranges cross month and year boundaries from local Monday through Sunday',()=>{
+  const days=weekDays(new Date(2023,0,1,12));
+  assert.equal(days[0].key,'2022-12-26');
+  assert.equal(days.at(-1).key,'2023-01-01');
+  assert.equal(days[0].title,'Thứ Hai');
+  assert.equal(days.at(-1).title,'Chủ nhật');
+});
+
 test('duplicate coach actions share one request and one proposal',async()=>{
   globalThis.location={hash:'#progress'};
   let calls=0,flushes=0,proposal;
