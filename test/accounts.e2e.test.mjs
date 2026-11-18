@@ -37,6 +37,11 @@ test('account authorization, password rotation, and logout work through the HTTP
   });
   assert.equal(duplicate.status, 409, 'normalized usernames remain unique through the HTTP API');
 
+  const wrongPassword = await request('login', {body:{username,password:'incorrect-password'}});
+  assert.equal(wrongPassword.status, 401, 'incorrect credentials do not establish a session');
+  const malformedToken = await request('session', {token:'not-a-session-token'});
+  assert.equal(malformedToken.status, 401, 'malformed bearer tokens are rejected by protected routes');
+
   const activeSession = await request('session', {token: firstToken});
   assert.equal(activeSession.status, 200);
   assert.equal(activeSession.data.account.id, created.data.account.id);
