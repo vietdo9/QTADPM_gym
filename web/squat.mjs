@@ -20,6 +20,7 @@ export function createRepCounter() {
   let estimate;
   let lowest=180;
   let missingSince=null;
+  let bottomSince=null;
   const reps=[];
   return {
     reps,
@@ -33,12 +34,13 @@ export function createRepCounter() {
       missingSince=null;
       estimate=estimate===undefined?angle:estimate*.42+angle*.58;
       if(phase==='ready'&&estimate>=157)phase='up';
-      if(phase==='up'&&estimate<=122){phase='down';lowest=estimate;}
+      if(phase==='up'&&estimate<=122){phase='down';lowest=estimate;bottomSince=time;}
       if(phase!=='down')return false;
       lowest=Math.min(lowest,estimate);
-      if(estimate<155)return false;
+      if(estimate<155||time-bottomSince<120)return false;
       reps.push({angle:Math.round(lowest),at:Math.round(time/1000)});
       phase='up';
+      bottomSince=null;
       return true;
     }
   };

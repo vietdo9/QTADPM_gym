@@ -33,6 +33,14 @@ test('rep counter completes only a full stand, squat, stand cycle',()=>{
   assert.equal(counter.reps[0].at,1);
 });
 
+test('rep counter requires the bottom phase to persist beyond a transient bounce',()=>{
+  const counter=createRepCounter();
+  [[170,0],[170,60],[100,80],[170,100],[170,160],[170,220],
+    [100,280],[100,340],[100,400],[100,460],[100,520],[100,580],[150,640],[170,700],[170,760]]
+    .forEach(([angle,time])=>counter.push(angle,time));
+  assert.equal(counter.reps.length,1);
+});
+
 test('loss of pose resets an interrupted repetition and does not fabricate a count',()=>{
   const counter=createRepCounter();
   [170,170,118,105].forEach((angle,i)=>counter.push(angle,i*100));
