@@ -110,6 +110,15 @@ test('session identity rejects malformed bearer tokens without a database lookup
   assert.deepEqual(pool.queries, []);
 });
 
+test('session identity rejects a correctly shaped token after its expiry', async () => {
+  const pool = new AccountPool();
+  const created = await register(pool, {
+    username: 'expire_me', name: 'Expiry Case', password: 'sample-pass-2026', confirm: 'sample-pass-2026'
+  });
+  pool.tokens[0].expiry = Date.now() - 1;
+  await assert.rejects(identity(pool, created.token), error => error instanceof HttpError && error.status === 401);
+});
+
 class AccountPool {
   accounts = [];
   tokens = [];
