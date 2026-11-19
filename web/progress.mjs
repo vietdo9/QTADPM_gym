@@ -15,7 +15,9 @@ export function summarizeWeek(history,plan,date=new Date()) {
   const totals=countMetric(records);
   const scheduled=days.filter(day=>day.scheduled).length;
   const completed=days.filter(day=>day.scheduled&&day.workouts>0).length;
-  return {records,days,totals,scheduled,completed,completionRate:scheduled?Math.round(completed/scheduled*100):0};
+  const missed=scheduled-completed;
+  const extraWorkouts=records.filter(item=>!plan.some(entry=>entry.day===((new Date(item.date+'T12:00:00').getDay()+6)%7))).length;
+  return {records,days,totals,scheduled,completed,missed,extraWorkouts,completionRate:scheduled?Math.round(completed/scheduled*100):0};
 }
 
 export function filterHistory(history,{from='',to='',exercise=''}={}) {
@@ -56,7 +58,7 @@ export function mountProgress(root,ctx) {
   const peak=Math.max(1,...days.map(day=>day.sets));
   root.innerHTML=pageHead('Tiến độ','Xem các buổi tập và kết quả đã ghi.',
     '<button type="button" class="primary" data-ai-review>Tổng kết tuần bằng AI</button>')+
-    metrics(summary.totals)+`<section class="card"><h2>Tuần này</h2><p>${summary.completed} trên ${summary.scheduled} buổi theo lịch · ${summary.completionRate}% hoàn thành · ${summary.totals.load} kg tổng khối lượng</p>
+    metrics(summary.totals)+`<section class="card"><h2>Tuần này</h2><p>${summary.completed} trên ${summary.scheduled} buổi theo lịch · ${summary.completionRate}% hoàn thành · ${summary.missed} buổi chưa hoàn thành · ${summary.extraWorkouts} buổi ngoài lịch · ${summary.totals.load} kg tổng khối lượng</p>
       <progress max="${Math.max(1,summary.scheduled)}" value="${summary.completed}" aria-label="Hoàn thành ${summary.completionRate}% số buổi theo lịch"></progress></section>
       <section class="card"><h2>Số hiệp theo ngày</h2><div class="chart">
         ${days.map(day=>`<div aria-label="${esc(day.title)}, ${day.sets} hiệp"><span>${day.sets}</span><i style="--bar:${day.sets/peak*100}%"></i><small>${day.number}</small></div>`).join('')}
