@@ -29,6 +29,9 @@ test('AI plan request uses strict schema, disables storage, limits exercises, an
   assert.equal(body.model,'test-model');
   assert.equal(body.text.format.strict,true);
   assert.equal(body.text.format.schema.additionalProperties,false);
+  assert.equal(body.text.format.schema.properties.plan.maxItems,5);
+  assert.equal(body.text.format.schema.properties.plan.items.properties.day.minimum,0);
+  assert.equal(body.text.format.schema.properties.plan.items.properties.exercises.items.properties.reps.maximum,50);
   assert.equal(result.message,'Phù hợp với thời lượng của bạn.');
   assert.deepEqual(result.plan.map(day=>day.day),[...result.plan.map(day=>day.day)].sort((a,b)=>a-b));
   const input=JSON.parse(body.input);

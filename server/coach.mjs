@@ -3,11 +3,11 @@ import {HttpError} from './http.mjs';
 
 const agenda = {
   type:'object',additionalProperties:false,required:['message','plan'],properties:{
-    message:{type:'string'},
-    plan:{type:'array',items:{type:'object',additionalProperties:false,required:['day','title','exercises'],properties:{
-      day:{type:'integer'},title:{type:'string'},exercises:{type:'array',items:{
+    message:{type:'string',maxLength:1800},
+    plan:{type:'array',minItems:1,maxItems:5,items:{type:'object',additionalProperties:false,required:['day','title','exercises'],properties:{
+      day:{type:'integer',minimum:0,maximum:6},title:{type:'string',maxLength:80},exercises:{type:'array',minItems:1,maxItems:8,items:{
         type:'object',additionalProperties:false,required:['exercise','sets','reps'],
-        properties:{exercise:{type:'string',enum:Object.keys(catalog)},sets:{type:'integer'},reps:{type:'integer'}}
+        properties:{exercise:{type:'string',enum:Object.keys(catalog)},sets:{type:'integer',minimum:1,maximum:6},reps:{type:'integer',minimum:1,maximum:50}}
       }}
     }}}
   }
