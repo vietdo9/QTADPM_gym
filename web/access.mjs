@@ -10,8 +10,8 @@ export function mountAccess(root,{isAndroid,server,authenticate}) {
       ${isAndroid?field('Máy chủ HTTPS','server',{type:'url',value:server,attrs:'placeholder="https://..."'}):''}
       ${register?field('Tên hiển thị','name',{max:60,attrs:'autocomplete="nickname"'}):''}
       ${field('Tên đăng nhập','username',{min:3,max:30,attrs:'autocomplete="username" autocapitalize="none" pattern="[a-zA-Z0-9_]{3,30}"'})}
-      ${field('Mật khẩu','password',{type:'password',min:8,max:128,attrs:'autocomplete="'+(register?'new-password':'current-password')+'"'})}
-      ${register?field('Nhập lại mật khẩu','confirm',{type:'password',min:8,max:128,attrs:'autocomplete="new-password"'}):''}
+      ${field('Mật khẩu','password',{type:'password',min:8,attrs:'autocomplete="'+(register?'new-password':'current-password')+'"'})}
+      ${register?field('Nhập lại mật khẩu','confirm',{type:'password',min:8,attrs:'autocomplete="new-password"'}):''}
       ${issueBox}<button class="primary" type="submit">${register?'Đăng ký':'Đăng nhập'}</button></form>
       <button type="button" class="text-action" data-alternate>${register?'Đã có tài khoản? Đăng nhập':'Chưa có tài khoản? Đăng ký'}</button>
       </section></main>`;
@@ -24,9 +24,9 @@ export function mountAccess(root,{isAndroid,server,authenticate}) {
 export function mountPassword(root,{api,account,leave,notify}) {
   root.innerHTML = `<section class="card narrow"><h2>Đổi mật khẩu</h2><p class="muted">@${esc(account.username)}</p>
     <form class="form-stack">
-      ${field('Mật khẩu hiện tại','current',{type:'password',min:8,max:128,attrs:'autocomplete="current-password"'})}
-      ${field('Mật khẩu mới','password',{type:'password',min:8,max:128,attrs:'autocomplete="new-password"'})}
-      ${field('Nhập lại mật khẩu mới','confirm',{type:'password',min:8,max:128,attrs:'autocomplete="new-password"'})}
+      ${field('Mật khẩu hiện tại','current',{type:'password',min:8,attrs:'autocomplete="current-password"'})}
+      ${field('Mật khẩu mới','password',{type:'password',min:8,attrs:'autocomplete="new-password"'})}
+      ${field('Nhập lại mật khẩu mới','confirm',{type:'password',min:8,attrs:'autocomplete="new-password"'})}
       ${issueBox}<button class="primary" type="submit">Lưu mật khẩu</button>
     </form></section>`;
   formAction(root.querySelector('form'),async data=>{
