@@ -97,8 +97,8 @@ export async function mountAdmin(root,ctx,page) {
           (a.name+' '+a.username).toLocaleLowerCase('vi').includes(input));
         rows.innerHTML=matches.length?matches.map(a=>`<article class="account-row">
           <span><strong>${esc(a.name)}</strong><small>@${esc(a.username)} · ${roleLabels[a.role]} · ${Number(a.workouts)} buổi</small></span>
-          <div class="actions"><button class="secondary" data-edit="${a.id}">Sửa</button>
-          ${a.id!==ctx.account.id?`<button class="text-action danger-text" data-remove="${a.id}">Xóa</button>`:''}</div>
+          <div class="actions"><button type="button" class="secondary" data-edit="${a.id}" aria-label="Sửa tài khoản @${esc(a.username)}">Sửa</button>
+          ${a.id!==ctx.account.id?`<button type="button" class="text-action danger-text" data-remove="${a.id}" aria-label="Xóa tài khoản @${esc(a.username)}">Xóa</button>`:''}</div>
         </article>`).join(''):'<p class="muted">Không có tài khoản phù hợp.</p>';
       }
       search.oninput=draw;
