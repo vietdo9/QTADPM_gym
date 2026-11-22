@@ -34,6 +34,15 @@ export function validSetInput(kind, value) {
   return false;
 }
 
+export function attachSquatCount(draft, count) {
+  if (!draft || !Array.isArray(draft.items) || !Number.isInteger(count) || count < 1) return false;
+  const slot = draft.items.find(item => item.exercise === 'squat')?.sets?.find(set => !set.done);
+  if (!slot) return false;
+  slot.done = true;
+  slot.reps = Math.min(200, count);
+  return true;
+}
+
 export function normalizeRestDuration(value) {
   const duration = Number(value);
   return REST_PRESETS.includes(duration) ? duration : 60;
