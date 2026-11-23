@@ -1,6 +1,7 @@
 import {pageHead} from './ui.mjs';
 import {attachSquats} from './workout.mjs';
 import {createRepCounter,poseLeg} from './squat.mjs';
+import {createCameraOperationGate} from './camera_lifecycle.mjs';
 
 export function mountCamera(root,ctx) {
   root.innerHTML=pageHead('Camera squat','Đặt camera ngang hông để nhìn thấy vai, hông, gối và mắt cá chân.')+
@@ -21,7 +22,8 @@ export function mountCamera(root,ctx) {
   const start=$('[data-camera-start]');
   const stop=$('[data-camera-stop]');
   const apply=$('[data-apply-reps]');
-  let stream,model,frame,counter=createRepCounter(),generation=0;
+  let stream,model,frame,counter=createRepCounter();
+  const operations=createCameraOperationGate();
   let ended=false;
 
   function results() {
@@ -30,7 +32,7 @@ export function mountCamera(root,ctx) {
     if(apply)apply.disabled=!counter.reps.length;
   }
   function shutdown(message='') {
-    generation++;
+    operations.invalidate();
     cancelAnimationFrame(frame);
     stream?.getTracks().forEach(track=>track.stop());
     stream=undefined;
@@ -50,22 +52,22 @@ export function mountCamera(root,ctx) {
     if(!navigator.mediaDevices?.getUserMedia){guidance.textContent='Camera trên web cần HTTPS hoặc localhost.';return;}
     start.disabled=facing.disabled=true;
     stop.hidden=false;
-    const current=++generation;
+    const current=operations.begin();
     counter=createRepCounter();
     results();
     guidance.textContent='Đang mở camera và tải mô hình…';
     try {
       const camera=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing.value},width:{ideal:640},height:{ideal:480}}});
-      if(current!==generation){camera.getTracks().forEach(track=>track.stop());return;}
+      if(!operations.isCurrent(current)){camera.getTracks().forEach(track=>track.stop());return;}
       stream=camera;
       const {FilesetResolver,PoseLandmarker}=await import('./vendor/vision_bundle.mjs');
       const wasm=await FilesetResolver.forVisionTasks(new URL('./vendor/wasm',import.meta.url).href);
       const detector=await PoseLandmarker.createFromOptions(wasm,{baseOptions:{modelAssetPath:new URL('./vendor/pose_landmarker_lite.task',import.meta.url).href},runningMode:'VIDEO',numPoses:1});
-      if(current!==generation){detector.close();return;}
+      if(!operations.isCurrent(current)){detector.close();return;}
       model=detector;
       video.srcObject=stream;
       await video.play();
-      if(current!==generation)return;
+      if(!operations.isCurrent(current))return;
       canvas.width=video.videoWidth;canvas.height=video.videoHeight;
       video.hidden=canvas.hidden=false;
       $('[data-empty]').hidden=true;
@@ -91,7 +93,7 @@ export function mountCamera(root,ctx) {
       }
       frame=requestAnimationFrame(tick);
     }catch(error){
-      if(current!==generation)return;
+      if(!operations.isCurrent(current))return;
       shutdown(error.name==='NotAllowedError'?'Cấp quyền camera để tiếp tục.':'Camera hoặc mô hình chưa sẵn sàng.');
     }
   };
