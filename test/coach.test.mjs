@@ -79,6 +79,10 @@ test('AI rejects malformed, out-of-equipment and extra-field proposals',async()=
     {message:'Lịch',plan:[null]},
     {message:'Lịch',plan:state.plan.slice(0,1)},
     {message:'Lịch',plan:state.plan.map(day=>({...day,exercises:[{exercise:'row',sets:2,reps:10}]}))},
+    {message:'Lịch',plan:state.plan.map((day,index)=>index?{...day,day:state.plan[0].day}:day)},
+    {message:'Lịch',plan:state.plan.map((day,index)=>index?day:{...day,exercises:[...day.exercises,day.exercises[0]]})},
+    {message:'Lịch',plan:state.plan.map((day,index)=>index?day:{...day,exercises:day.exercises.map(item=>({...item,reps:51}))})},
+    {message:'L'.repeat(1801),plan:state.plan},
     {message:'Lịch',plan:state.plan,extra:'unexpected'},
     {message:'Lịch',plan:state.plan.map(day=>({...day,extra:true}))}
   ];
