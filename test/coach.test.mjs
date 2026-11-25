@@ -41,6 +41,7 @@ test('AI plan request uses strict schema, disables storage, limits exercises, an
 
 test('AI review sends only this week’s selected workout fields and returns a validated next plan',async()=>{
   const state=initialState();
+  state.profile.secret='should not leave the server';
   const day=weekDays()[0].key;
   state.history=[{id:'private',date:day,difficulty:'Vừa',title:'private title',accountId:'private account',items:[{exercise:'squat',sets:[{reps:10,kg:20,comment:'private'}]}]}];
   let sent;
@@ -52,6 +53,8 @@ test('AI review sends only this week’s selected workout fields and returns a v
   assert.deepEqual(Object.keys(input.sessions[0]),['date','difficulty','items']);
   assert.deepEqual(Object.keys(input.sessions[0].items[0].sets[0]),['reps','kg']);
   assert.equal(JSON.stringify(input).includes('private'),false);
+  assert.equal(JSON.stringify(input).includes('should not leave the server'),false);
+  assert.deepEqual(Object.keys(input.profile),['goal','level','gear','days','minutes']);
   assert.equal(input.report.workouts,1);
   assert.match(result.message,/một buổi/);
 });
