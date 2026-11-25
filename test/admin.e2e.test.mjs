@@ -79,6 +79,11 @@ test('administrator can create, audit, and remove a synthetic account', {
     });
     assert.equal(fromOnlyHistory.status, 200, 'a lower date bound may be supplied on its own');
     assert.deepEqual(fromOnlyHistory.data.sessions, []);
+    const toOnlyHistory = await request('admin/history', {
+      token:adminToken, body:{id:created.id,to:'2000-01-01'}
+    });
+    assert.equal(toOnlyHistory.status, 200, 'an upper date bound may be supplied on its own');
+    assert.deepEqual(toOnlyHistory.data.sessions, []);
 
     const wrongConfirmation = await request('admin/remove', {
       token: adminToken,
