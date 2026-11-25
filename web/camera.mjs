@@ -1,7 +1,7 @@
 import {pageHead} from './ui.mjs';
 import {attachSquats} from './workout.mjs';
 import {createRepCounter,poseLeg} from './squat.mjs';
-import {createCameraOperationGate} from './camera_lifecycle.mjs';
+import {createCameraOperationGate,shouldStopCameraOnBackground} from './camera_lifecycle.mjs';
 
 export function mountCamera(root,ctx) {
   root.innerHTML=pageHead('Camera squat','Đặt camera ngang hông để nhìn thấy vai, hông, gối và mắt cá chân.')+
@@ -103,7 +103,7 @@ export function mountCamera(root,ctx) {
     ctx.saveDraft();
     location.hash='workout';
   };
-  const background=()=>{if(stream)shutdown('Camera đã dừng khi mở màn hình khác.');};
+  const background=()=>{if(shouldStopCameraOnBackground(stream,start.disabled))shutdown('Camera đã dừng khi mở màn hình khác.');};
   document.addEventListener('nhiptap:background',background);
   return ()=>{ended=true;document.removeEventListener('nhiptap:background',background);shutdown();};
 }
