@@ -62,6 +62,17 @@ test('administrator can create, audit, and remove a synthetic account', {
     assert.equal(created.username, member.username);
     assert.equal(created.role, 'member');
 
+    const memberLogin = await request('login', {body:{username:member.username,password:member.password}});
+    assert.equal(memberLogin.status, 200);
+    const edited = await request('admin/edit', {
+      token:adminToken,
+      body:{id:created.id,username:member.username,name:member.name+' Edited',role:'member',password:''}
+    });
+    assert.equal(edited.status, 200, 'an omitted optional password leaves the account password unchanged');
+    const survivingSession = await request('session', {token:memberLogin.data.token});
+    assert.equal(survivingSession.status, 200, 'profile-only edits preserve member sessions');
+    await request('logout', {token:memberLogin.data.token});
+
     const listed = await request('admin/accounts', {token: adminToken});
     assert.equal(listed.status, 200);
     assert.ok(listed.data.accounts.some(account => account.id === created.id && account.username === member.username));
