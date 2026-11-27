@@ -73,6 +73,12 @@ test('administrator can create, audit, and remove a synthetic account', {
     assert.equal(survivingSession.status, 200, 'profile-only edits preserve member sessions');
     await request('logout', {token:memberLogin.data.token});
 
+    const duplicateEdit = await request('admin/edit', {
+      token:adminToken,
+      body:{id:created.id,username,name:member.name,role:'member',password:''}
+    });
+    assert.equal(duplicateEdit.status, 409, 'account edits cannot claim an existing administrator username');
+
     const listed = await request('admin/accounts', {token: adminToken});
     assert.equal(listed.status, 200);
     assert.ok(listed.data.accounts.some(account => account.id === created.id && account.username === member.username));
