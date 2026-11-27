@@ -20,6 +20,14 @@ export function replacePlanDay(plan,index,draft) {
   return next;
 }
 
+export function proposalPlan(proposal,profile) {
+  const plan=proposal?.plan;
+  const allowed=entry=>profile.gear==='dumbbell'||catalog[entry.exercise]?.[2]==='body';
+  if(!validPlan(plan)||plan.length!==profile.days||plan.some(day=>day.exercises.some(entry=>!allowed(entry))))
+    throw Error('Đề xuất không còn phù hợp với hồ sơ hiện tại. Hãy tạo lại giáo án.');
+  return plan.map(({day,title,exercises})=>({day,title,exercises:exercises.map(({exercise,sets,reps})=>({exercise,sets,reps}))})).sort((a,b)=>a.day-b.day);
+}
+
 export function mountProfile(root,ctx) {
   const {profile}=ctx.state;
   root.innerHTML=pageHead('Hồ sơ','Thiết lập điều kiện luyện tập để xây dựng giáo án phù hợp.')+
@@ -127,7 +135,10 @@ export function mountPlan(root,ctx) {
   }
   root.querySelector('[data-ai]').onclick=event=>requestCoach(ctx,'plan',event.currentTarget);
   root.querySelector('[data-plan-sample]').onclick=()=>{ctx.setProposal({plan:defaultPlan(profile),message:'Lịch mẫu theo hồ sơ hiện tại.'});ctx.render();};
-  root.querySelector('[data-plan-accept]')?.addEventListener('click',()=>{ctx.update({plan:proposed.plan});ctx.setProposal(null);ctx.render();});
+  root.querySelector('[data-plan-accept]')?.addEventListener('click',()=>{
+    try { ctx.update({plan:proposalPlan(proposed,profile)});ctx.setProposal(null);ctx.render(); }
+    catch(error) { ctx.notify(error.message); }
+  });
   root.querySelector('[data-plan-reject]')?.addEventListener('click',()=>{ctx.setProposal(null);ctx.render();});
   root.querySelectorAll('[data-edit-plan]').forEach(button=>button.onclick=()=>editor(Number(button.dataset.editPlan)));
   root.querySelectorAll('[data-start-plan]').forEach(button=>button.onclick=()=>ctx.start(plan[Number(button.dataset.startPlan)]));

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {defaults,defaultPlan,weekDays} from '../web/model.mjs';
-import {readProfile,replacePlanDay,requestCoach} from '../web/planning.mjs';
+import {proposalPlan,readProfile,replacePlanDay,requestCoach} from '../web/planning.mjs';
 import {filterHistory,summarizeWeek} from '../web/progress.mjs';
 
 const session=(date,id,sets=1)=>({id,date,at:`${date}T12:00:00.000Z`,title:'Buổi tập',difficulty:'Vừa',items:[{exercise:'squat',sets:Array.from({length:sets},()=>({reps:10,kg:20}))}]});
@@ -29,6 +29,16 @@ test('plan day editor keeps sorted, validated plans and prevents duplicate exerc
   assert.throws(()=>replacePlanDay(plan,5,plan[0]),/không còn/);
   assert.throws(()=>replacePlanDay(plan,0,null),/Kiểm tra/);
   assert.throws(()=>replacePlanDay(null,0,plan[0]),/không còn/);
+});
+
+test('proposal application revalidates the current gear and strips untrusted fields',()=>{
+  const plan=defaultPlan({...defaults,days:3});
+  const proposal={plan:plan.map(day=>({...day,secret:'ignored'}))};
+  const accepted=proposalPlan(proposal,{...defaults,days:3});
+  assert.equal(accepted.length,3);
+  assert.equal(Object.hasOwn(accepted[0],'secret'),false);
+  assert.throws(()=>proposalPlan({plan:plan.map((day,index)=>index?day:{...day,exercises:[{exercise:'row',sets:2,reps:10}]})},{...defaults,days:3}),/hồ sơ hiện tại/);
+  assert.throws(()=>proposalPlan({plan:plan.slice(0,1)},{...defaults,days:3}),/hồ sơ hiện tại/);
 });
 
 test('weekly summary counts scheduled training days, volume and out-of-plan sessions',()=>{
