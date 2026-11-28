@@ -20,7 +20,8 @@ export function summarizeWeek(history,plan,date=new Date()) {
   return {records,days,totals,scheduled,completed,missed,extraWorkouts,completionRate:scheduled?Math.round(completed/scheduled*100):0};
 }
 
-export function filterHistory(history,{from='',to='',exercise=''}={}) {
+export function filterHistory(history,filters={}) {
+  const {from='',to='',exercise=''}=filters&&typeof filters==='object'?filters:{};
   if(!Array.isArray(history)||(from&&!validDay(from))||(to&&!validDay(to))||(from&&to&&from>to)||
     (exercise&&!Object.hasOwn(catalog,exercise)))return [];
   return history.filter(item=>(!from||item.date>=from)&&(!to||item.date<=to)&&
