@@ -132,12 +132,17 @@ test('administrator can create, audit, and remove a synthetic account', {
     });
     assert.equal(impossibleHistory.status, 400, 'an impossible calendar date is rejected');
 
+    const removalSession = await request('login', {body:{username:member.username,password:member.password}});
+    assert.equal(removalSession.status, 200);
+
     const deleted = await request('admin/remove', {
       token: adminToken,
       body: {id: created.id, confirmation: member.username}
     });
     assert.equal(deleted.status, 200, 'administrator can remove the synthetic member');
     removed = true;
+    const revokedByRemoval = await request('session', {token:removalSession.data.token});
+    assert.equal(revokedByRemoval.status, 401, 'removing an account makes its existing sessions unusable');
 
     const afterRemoval = await request('admin/accounts', {token: adminToken});
     assert.equal(afterRemoval.status, 200);
