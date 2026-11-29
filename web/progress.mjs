@@ -10,7 +10,8 @@ export function summarizeWeek(history,plan,date=new Date()) {
   const records=history.filter(item=>item.date>=week[0].key&&item.date<=week.at(-1).key);
   const days=week.map((day,index)=>{
     const sessions=records.filter(item=>item.date===day.key);
-    return {...day,sets:countMetric(sessions).sets,workouts:sessions.length,scheduled:plan.some(entry=>entry.day===index)};
+    const metrics=countMetric(sessions);
+    return {...day,sets:metrics.sets,reps:metrics.reps,load:metrics.load,workouts:sessions.length,scheduled:plan.some(entry=>entry.day===index)};
   });
   const totals=countMetric(records);
   const scheduled=days.filter(day=>day.scheduled).length;
@@ -62,7 +63,7 @@ export function mountProgress(root,ctx) {
     metrics(summary.totals)+`<section class="card"><h2>Tuần này</h2><p>${summary.completed} trên ${summary.scheduled} buổi theo lịch · ${summary.completionRate}% hoàn thành · ${summary.missed} buổi chưa hoàn thành · ${summary.extraWorkouts} buổi ngoài lịch · ${summary.totals.load} kg tổng khối lượng</p>
       <progress max="${Math.max(1,summary.scheduled)}" value="${summary.completed}" aria-label="Hoàn thành ${summary.completionRate}% số buổi theo lịch"></progress></section>
       <section class="card"><h2>Số hiệp theo ngày</h2><div class="chart">
-        ${days.map(day=>`<div aria-label="${esc(day.title)}, ${day.sets} hiệp"><span>${day.sets}</span><i style="--bar:${day.sets/peak*100}%"></i><small>${day.number}</small></div>`).join('')}
+        ${days.map(day=>`<div aria-label="${esc(day.title)}, ${day.workouts} buổi, ${day.sets} hiệp, ${day.load} kg"><span>${day.sets}</span><i style="--bar:${day.sets/peak*100}%"></i><small>${day.number}</small></div>`).join('')}
       </div></section><section class="card history"><h2>Nhật ký tập</h2><div class="fields">
         <label>Từ ngày<input type="date" name="from"></label><label>Đến ngày<input type="date" name="to" max="${localDay()}"></label>
         ${choices('Bài tập','exercise',[['','Tất cả'],...Object.entries(catalog).map(([id,entry])=>[id,entry[0]])],'')}</div>
