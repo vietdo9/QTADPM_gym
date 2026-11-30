@@ -4,6 +4,7 @@ param(
     [string]$BuildTools = '36.0.0'
 )
 $ErrorActionPreference = 'Stop'
+if ($BuildTools -notmatch '^\d+\.\d+\.\d+$') { throw "Build-tools version must use numeric major.minor.patch form: $BuildTools" }
 if (-not $Sdk) { $Sdk = 'E:\Android\Sdk' }
 if (-not $Jdk) { $Jdk = 'E:\androistudio\jbr' }
 $project = Split-Path $PSScriptRoot -Parent
@@ -15,6 +16,12 @@ $keytool = Join-Path $Jdk 'bin\keytool.exe'
 $build = Join-Path $PSScriptRoot ('.build\' + [Guid]::NewGuid().ToString('N'))
 $release = Join-Path $project 'release'
 $key = Join-Path $PSScriptRoot '.build\debug.jks'
+
+foreach ($webInput in @('index.html','main.mjs','workout.mjs','camera.mjs','squat.mjs','vendor\pose_landmarker_lite.task',
+    'vendor\wasm\vision_wasm_internal.wasm')) {
+    $path = Join-Path (Join-Path $project 'web') $webInput
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required bundled web input not found: $path" }
+}
 
 foreach ($required in @($tools, $platform, $java, $javac, $keytool, (Join-Path $tools 'aapt2.exe'), (Join-Path $tools 'zipalign.exe'), (Join-Path $tools 'lib\d8.jar'), (Join-Path $tools 'lib\apksigner.jar'))) {
     if (-not (Test-Path -LiteralPath $required)) { throw "Android build prerequisite not found: $required" }
