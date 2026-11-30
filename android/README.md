@@ -1,6 +1,6 @@
 # Android wrapper
 
-The Android app wraps the same native ESM web client in a WebView and packages all files under `web/` into the APK. Its local HTTPS origin is `mobile.nhiptap.local`; the wrapper only serves bundled files on that origin. The browser can request camera permission only from that origin.
+The Android app wraps the same native ESM web client in a WebView and packages all files under `web/` into the APK. Its local HTTPS origin is `mobile.nhiptap.local`; assets are served only from that origin. HTTPS subresource requests remain available for the user's configured API backend, while non-HTTPS resources and external top-level navigation are blocked. The browser can request camera permission only from the local origin.
 
 ## Build
 
