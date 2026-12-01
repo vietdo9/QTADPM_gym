@@ -39,6 +39,7 @@ test('proposal application revalidates the current gear and strips untrusted fie
   assert.equal(Object.hasOwn(accepted[0],'secret'),false);
   assert.throws(()=>proposalPlan({plan:plan.map((day,index)=>index?day:{...day,exercises:[{exercise:'row',sets:2,reps:10}]})},{...defaults,days:3}),/hồ sơ hiện tại/);
   assert.throws(()=>proposalPlan({plan:plan.slice(0,1)},{...defaults,days:3}),/hồ sơ hiện tại/);
+  assert.throws(()=>proposalPlan(proposal,null),/hồ sơ hiện tại/);
 });
 
 test('weekly summary counts scheduled training days, volume and out-of-plan sessions',()=>{
