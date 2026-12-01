@@ -6,7 +6,9 @@ const metrics = totals=>`<div class="metrics">${[['Buổi tập',totals.workouts
   `<div class="card metric"><strong>${value}</strong><span>${label}</span></div>`).join('')}</div>`;
 
 export function summarizeWeek(history,plan,date=new Date()) {
-  const week=weekDays(date);
+  const anchor=new Date(date);
+  if(!Number.isFinite(anchor.getTime()))throw Error('Ngày tổng kết không hợp lệ.');
+  const week=weekDays(anchor);
   const records=history.filter(item=>item.date>=week[0].key&&item.date<=week.at(-1).key);
   const days=week.map((day,index)=>{
     const sessions=records.filter(item=>item.date===day.key);
