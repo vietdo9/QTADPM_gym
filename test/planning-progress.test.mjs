@@ -125,6 +125,20 @@ test('coach response is ignored after navigating away from the initiating screen
   assert.equal(location.hash,'workout');
 });
 
+test('coach response is ignored when its source profile changes in flight',async()=>{
+  globalThis.location={hash:'#plan'};
+  let finish,proposals=0;
+  const ctx={state:{profile:{days:3},plan:[]},flush:async()=>{},api:()=>new Promise(resolve=>{finish=resolve;}),setProposal:()=>proposals++,render(){},notify(){}};
+  const pending=requestCoach(ctx,'plan',{disabled:false,textContent:'Create'});
+  await Promise.resolve();
+  await Promise.resolve();
+  ctx.state.profile.days=4;
+  finish({message:'stale'});
+  await pending;
+  assert.equal(proposals,0);
+  assert.equal(location.hash,'#plan');
+});
+
 test('coach sync failure restores the action and reports a retryable message',async()=>{
   globalThis.location={hash:'#plan'};
   const notices=[];
