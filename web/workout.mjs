@@ -1,6 +1,6 @@
 import {catalog,difficulties,localDay} from './model.mjs';
 import {choices,esc,formAction,issueBox,pageHead} from './ui.mjs';
-import {REST_PRESETS,attachSquatCount,canAddSet,canRemoveSet,formatRestClock,lastSetRequiresConfirmation,normalizeRestDuration,normalizeSet,normalizeSetCount,restDeadline,secondsRemaining,validSetInput} from './workout_state.mjs';
+import {REST_PRESETS,attachSquatCount,canAddSet,canRemoveSet,formatRestClock,lastSetRequiresConfirmation,normalizeRestDuration,normalizeSet,normalizeSetCount,restDeadline,restoreRestTimer,secondsRemaining,validSetInput} from './workout_state.mjs';
 
 export function makeDraft(plan) {
   return {title:plan.title,rest:60,restUntil:0,difficulty:'Vừa',items:plan.exercises.map(item=>({
@@ -17,6 +17,7 @@ export function mountWorkout(root,ctx) {
     root.innerHTML=pageHead('Buổi tập','Chọn một buổi từ giáo án để bắt đầu.')+'<a class="primary" href="#plan">Mở giáo án</a>';
     return;
   }
+  restoreRestTimer(draft);
   function draw() {
     root.innerHTML=pageHead(esc(draft.title),'Đánh dấu những hiệp đã tập và lưu kết quả.')+`<div class="card rest-bar">
       <div><small>Giờ nghỉ</small><output data-clock></output></div>
