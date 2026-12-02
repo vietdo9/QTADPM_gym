@@ -58,6 +58,6 @@ export function secondsRemaining(deadline, now = Date.now()) {
 }
 
 export function formatRestClock(seconds) {
-  const safe = Math.max(0, Math.floor(seconds));
+  const safe = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
   return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`;
 }
