@@ -40,6 +40,11 @@ export async function withTransaction(callback) {
   return transaction(getPool(), callback);
 }
 
+export async function migrationFiles(directory = join(projectRoot, 'db', 'migrations')) {
+  return (await readdir(directory)).filter(name => /^\d+[^/]*\.sql$/.test(name))
+    .sort((left, right) => Number(/^\d+/.exec(left)[0]) - Number(/^\d+/.exec(right)[0]) || left.localeCompare(right));
+}
+
 export async function transaction(databasePool, run) {
   const connection = await databasePool.getConnection();
   try {
@@ -57,7 +62,7 @@ export async function transaction(databasePool, run) {
 
 export async function migrate(databasePool = getPool()) {
   const directory = join(projectRoot, 'db', 'migrations');
-  const files = (await readdir(directory)).filter(name => /^\d+[^/]*\.sql$/.test(name)).sort();
+  const files = await migrationFiles(directory);
   await databasePool.query(`CREATE TABLE IF NOT EXISTS schema_migrations (
     name VARCHAR(190) CHARACTER SET ascii PRIMARY KEY,
     applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
