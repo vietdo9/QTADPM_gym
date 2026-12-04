@@ -28,7 +28,8 @@ export function filterHistory(history,filters={}) {
   if(!Array.isArray(history)||(from&&!validDay(from))||(to&&!validDay(to))||(from&&to&&from>to)||
     (exercise&&!Object.hasOwn(catalog,exercise)))return [];
   return history.filter(item=>(!from||item.date>=from)&&(!to||item.date<=to)&&
-    (!exercise||item.items.some(block=>block.exercise===exercise)));
+    (!exercise||item.items.some(block=>block.exercise===exercise)))
+    .sort((a,b)=>b.date.localeCompare(a.date)||String(b.at||'').localeCompare(String(a.at||'')));
 }
 
 export function mountHome(root,ctx) {
