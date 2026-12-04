@@ -13,7 +13,11 @@ export async function readJson(request) {
     if (size > 3_000_000) { request.resume(); throw new HttpError(413, 'Dữ liệu gửi lên quá lớn.'); }
     chunks.push(chunk);
   }
-  try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); }
+  try {
+    const value = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Expected a JSON object.');
+    return value;
+  }
   catch { throw new HttpError(400, 'Dữ liệu JSON chưa hợp lệ.'); }
 }
 
