@@ -47,6 +47,9 @@ export async function syncState(pool, id, state) {
 }
 
 export async function auditHistory(pool, id, range) {
+  if (range !== undefined && (!range || typeof range !== 'object' || Array.isArray(range))) {
+    throw new HttpError(400, 'Khoảng ngày tập chưa hợp lệ.');
+  }
   const {from = '', to = ''} = range || {};
   if ((from !== '' && !validDay(from)) || (to !== '' && !validDay(to)) || (from && to && from > to)) {
     throw new HttpError(400, 'Khoảng ngày tập chưa hợp lệ.');
