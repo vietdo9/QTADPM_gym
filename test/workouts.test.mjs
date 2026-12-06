@@ -4,11 +4,11 @@ import {defaultPlan, defaults, initialState} from '../web/model.mjs';
 import {HttpError} from '../server/http.mjs';
 import {auditHistory, syncState} from '../server/workouts.mjs';
 
-function databaseFixture({failInsert=false}={}) {
+function databaseFixture({failInsert=false,role='member'}={}) {
   const stored = {profile:{...defaults},plan:defaultPlan(),revision:0,history:[]};
   const trace = {commits:0,rollbacks:0,releases:0,inserted:[]};
   const execute = async (sql, params=[]) => {
-    if (sql.startsWith('SELECT role FROM rb_accounts')) return [[{role:'member'}], []];
+    if (sql.startsWith('SELECT role FROM rb_accounts')) return [[{role}], []];
     if (sql.startsWith('UPDATE rb_preferences')) {
       const [profile,plan,revision] = params;
       if (Number(revision)>stored.revision) Object.assign(stored,{profile:JSON.parse(profile),plan:JSON.parse(plan),revision:Number(revision)});
@@ -97,4 +97,15 @@ test('history audit passes either one-sided date bound through to SQL', async ()
   calls.length=0;
   await auditHistory(pool,'member-id',{to:'2026-12-10'});
   assert.deepEqual(calls[1].params,['member-id','0000-01-01','2026-12-10']);
+});
+
+test('sync blocks administrator accounts before changing member preferences', async () => {
+  const {pool,trace,stored}=databaseFixture({role:'admin'});
+  await assert.rejects(syncState(pool,'admin-id',{...initialState(),revision:4,history:[sampleWorkout()]}),
+    error=>error instanceof HttpError&&error.status===403);
+  assert.equal(stored.revision,0);
+  assert.equal(trace.inserted.length,0);
+  assert.equal(trace.commits,0);
+  assert.equal(trace.rollbacks,1);
+  assert.equal(trace.releases,1);
 });
