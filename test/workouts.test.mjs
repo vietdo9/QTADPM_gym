@@ -4,8 +4,8 @@ import {defaultPlan, defaults, initialState} from '../web/model.mjs';
 import {HttpError} from '../server/http.mjs';
 import {auditHistory, syncState} from '../server/workouts.mjs';
 
-function databaseFixture({failInsert=false,role='member'}={}) {
-  const stored = {profile:{...defaults},plan:defaultPlan(),revision:0,history:[]};
+function databaseFixture({failInsert=false,role='member',revision=0}={}) {
+  const stored = {profile:{...defaults},plan:defaultPlan(),revision,history:[]};
   const trace = {commits:0,rollbacks:0,releases:0,inserted:[],batchSizes:[]};
   const execute = async (sql, params=[]) => {
     if (sql.startsWith('SELECT role FROM rb_accounts')) return [[{role}], []];
@@ -119,5 +119,17 @@ test('sync writes large history in bounded batches of one hundred rows', async (
   const result=await syncState(pool,'member-id',{...initialState(),revision:12,history});
   assert.equal(result.history.length,205);
   assert.deepEqual(trace.batchSizes,[100,100,5]);
+  assert.equal(trace.commits,1);
+});
+
+test('stale sync keeps server preferences while still importing offline workouts', async () => {
+  const {pool,stored,trace}=databaseFixture({revision:20});
+  const stale={...initialState(),profile:{...defaults,goal:'Tăng cơ'},revision:12,history:[sampleWorkout('offline-session')]};
+  const result=await syncState(pool,'member-id',stale);
+  assert.equal(stored.revision,20);
+  assert.equal(stored.profile.goal,defaults.goal);
+  assert.equal(result.revision,20);
+  assert.equal(result.history.length,1);
+  assert.equal(result.history[0].id,'offline-session');
   assert.equal(trace.commits,1);
 });
