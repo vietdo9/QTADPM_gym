@@ -29,3 +29,8 @@ test('JSON request parser rejects primitive and array payloads with a client err
 test('JSON request parser rejects invalid UTF-8 instead of silently replacing bytes', async () => {
   await assert.rejects(readJson(request(Buffer.from([0x7b, 0x22, 0x78, 0x22, 0x3a, 0xff, 0x7d]))), error => error.status === 400);
 });
+
+test('JSON request parser enforces the three-megabyte streaming limit', async () => {
+  const tooLarge=Buffer.alloc(3_000_001,0x20);
+  await assert.rejects(readJson(request(tooLarge)), error => error.status === 413);
+});
