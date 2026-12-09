@@ -21,3 +21,18 @@ test('weekDays starts Monday and crosses month and year boundaries in order', as
   ]);
   assert.deepEqual(days.map(day => day.number), [28, 29, 30, 31, 1, 2, 3]);
 });
+
+test('defaultPlan keeps scheduled days unique and substitutes only bodyweight gear', async () => {
+  const {defaultPlan, defaults, catalog} = await import('../web/model.mjs');
+  for (let days = 1; days <= 5; days++) {
+    const plan = defaultPlan({...defaults, days, gear:'body'});
+    assert.equal(plan.length, days);
+    assert.equal(new Set(plan.map(day => day.day)).size, days);
+    for (const day of plan) {
+      assert.equal(new Set(day.exercises.map(item => item.exercise)).size, day.exercises.length);
+      for (const item of day.exercises) assert.equal(catalog[item.exercise][2], 'body');
+    }
+  }
+  const dumbbellPlan = defaultPlan({...defaults, days:5, gear:'dumbbell'});
+  assert.ok(dumbbellPlan.flatMap(day => day.exercises).some(item => catalog[item.exercise][2] === 'dumbbell'));
+});
