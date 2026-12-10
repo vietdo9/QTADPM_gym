@@ -24,6 +24,7 @@ export async function mountAdmin(root,ctx,page) {
   root.replaceChildren(screen);
   const status = screen.querySelector('[role=status]');
   const content = screen.querySelector('[data-content]');
+  let loadSequence=0;
 
   function edit(row) {
     const self = row?.id===ctx.account.id;
@@ -79,9 +80,10 @@ export async function mountAdmin(root,ctx,page) {
     form.requestSubmit();
   }
   async function load() {
+    const request=++loadSequence;
     try {
       const {accounts} = await ctx.api('admin/accounts');
-      if (!screen.isConnected) return;
+      if (!screen.isConnected||request!==loadSequence) return;
       status.hidden=true;
       if(audit){review(accounts);return;}
       content.innerHTML=`<div class="account-tools">
@@ -110,9 +112,15 @@ export async function mountAdmin(root,ctx,page) {
       };
       draw();
     } catch(error) {
-      if(!screen.isConnected)return;
+      if(!screen.isConnected||request!==loadSequence)return;
       status.hidden=false;
       status.textContent=error.message;
+      const retry=document.createElement('button');
+      retry.type='button';
+      retry.className='secondary';
+      retry.textContent='Thử lại';
+      retry.onclick=()=>{status.textContent='Đang tải dữ liệu…';load();};
+      status.append(' ',retry);
     }
   }
   screen.querySelector('[data-add]')?.addEventListener('click',()=>edit());
