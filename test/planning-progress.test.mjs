@@ -63,3 +63,17 @@ test('duplicate coach actions share one request and one proposal',async()=>{
   assert.equal(location.hash,'plan');
   assert.equal(button.disabled,true);
 });
+
+test('coach response is ignored after navigating away from the initiating screen',async()=>{
+  globalThis.location={hash:'#progress'};
+  let finish,proposals=0;
+  const ctx={flush:async()=>{},api:()=>new Promise(resolve=>{finish=resolve;}),setProposal:()=>proposals++,render(){},notify(){}};
+  const button={disabled:false,textContent:'Review'};
+  const pending=requestCoach(ctx,'review',button);
+  await Promise.resolve();
+  location.hash='workout';
+  finish({message:'stale'});
+  await pending;
+  assert.equal(proposals,0);
+  assert.equal(location.hash,'workout');
+});
