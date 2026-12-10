@@ -102,6 +102,14 @@ test('login rejects malformed credentials before querying account records', asyn
   assert.deepEqual(pool.queries, []);
 });
 
+test('session identity rejects malformed bearer tokens without a database lookup', async () => {
+  const pool = new AccountPool();
+  for (const token of [null, '', 'short', 'x'.repeat(42)+'!', 'x'.repeat(44)]) {
+    await assert.rejects(identity(pool, token), error => error instanceof HttpError && error.status === 401);
+  }
+  assert.deepEqual(pool.queries, []);
+});
+
 class AccountPool {
   accounts = [];
   tokens = [];
