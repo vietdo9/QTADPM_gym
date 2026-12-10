@@ -92,6 +92,10 @@ test('weekly progress remains finite for an empty plan and logs unscheduled acti
   assert.equal(Number.isFinite(result.completionRate),true);
 });
 
+test('weekly summary rejects an invalid anchor date instead of emitting broken day keys',()=>{
+  assert.throws(()=>summarizeWeek([],[],new Date(Number.NaN)),/Ngày tổng kết không hợp lệ/);
+});
+
 test('duplicate coach actions share one request and one proposal',async()=>{
   globalThis.location={hash:'#progress'};
   let calls=0,flushes=0,proposal;
