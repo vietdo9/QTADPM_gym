@@ -68,8 +68,10 @@ export function requestCoach(ctx,mode,button) {
     const route=location.hash;
     try {
       await ctx.flush();
+      const source=ctx.state?JSON.stringify({profile:ctx.state.profile,plan:ctx.state.plan,...(mode==='review'?{history:ctx.state.history}:{})}):null;
       const proposal=await ctx.api('coach',{mode});
-      if(location.hash!==route)return;
+      const current=ctx.state?JSON.stringify({profile:ctx.state.profile,plan:ctx.state.plan,...(mode==='review'?{history:ctx.state.history}:{})}):null;
+      if(location.hash!==route||current!==source)return;
       ctx.setProposal(proposal);
       location.hash='plan';
       ctx.render();
