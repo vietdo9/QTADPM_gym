@@ -119,6 +119,17 @@ test('session identity rejects a correctly shaped token after its expiry', async
   await assert.rejects(identity(pool, created.token), error => error instanceof HttpError && error.status === 401);
 });
 
+test('logout is safe to retry after a token has already been revoked', async () => {
+  const pool = new AccountPool();
+  const created = await register(pool, {
+    username: 'retry_logout', name: 'Retry Logout', password: 'sample-pass-2026', confirm: 'sample-pass-2026'
+  });
+  await logout(pool, created.token);
+  await logout(pool, created.token);
+  assert.equal(pool.tokens.length, 0);
+  await assert.rejects(identity(pool, created.token), error => error instanceof HttpError && error.status === 401);
+});
+
 class AccountPool {
   accounts = [];
   tokens = [];
