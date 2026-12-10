@@ -79,6 +79,21 @@ test('administrator can create, audit, and remove a synthetic account', {
     });
     assert.equal(duplicateEdit.status, 409, 'account edits cannot claim an existing administrator username');
 
+    const roleSession = await request('login', {body:{username:member.username,password:member.password}});
+    assert.equal(roleSession.status, 200);
+    const promoted = await request('admin/edit', {
+      token:adminToken,
+      body:{id:created.id,username:member.username,name:member.name,role:'admin',password:''}
+    });
+    assert.equal(promoted.status, 200);
+    const revokedOnPromotion = await request('session', {token:roleSession.data.token});
+    assert.equal(revokedOnPromotion.status, 401, 'changing a member into an administrator revokes old sessions');
+    const demoted = await request('admin/edit', {
+      token:adminToken,
+      body:{id:created.id,username:member.username,name:member.name,role:'member',password:''}
+    });
+    assert.equal(demoted.status, 200);
+
     const listed = await request('admin/accounts', {token: adminToken});
     assert.equal(listed.status, 200);
     assert.ok(listed.data.accounts.some(account => account.id === created.id && account.username === member.username));
