@@ -105,7 +105,8 @@ public final class MainActivity extends Activity {
         if (requestCode != REQUEST_VIDEO || cameraRequest == null) return;
         PermissionRequest request = cameraRequest;
         cameraRequest = null;
-        if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
+        if (permissions.length > 0 && Manifest.permission.CAMERA.equals(permissions[0])
+            && results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
             request.grant(new String[] {PermissionRequest.RESOURCE_VIDEO_CAPTURE});
         } else request.deny();
     }
