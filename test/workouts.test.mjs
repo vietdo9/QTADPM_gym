@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {defaultPlan, defaults, initialState} from '../web/model.mjs';
+import {HttpError} from '../server/http.mjs';
+import {syncState} from '../server/workouts.mjs';
+
+function databaseFixture({failInsert=false}={}) {
+  const stored = {profile:{...defaults},plan:defaultPlan(),revision:0,history:[]};
+  const trace = {commits:0,rollbacks:0,releases:0,inserted:[]};
+  const execute = async (sql, params=[]) => {
+    if (sql.startsWith('SELECT role FROM rb_accounts')) return [[{role:'member'}], []];
+    if (sql.startsWith('UPDATE rb_preferences')) {
+      const [profile,plan,revision] = params;
+      if (Number(revision)>stored.revision) Object.assign(stored,{profile:JSON.parse(profile),plan:JSON.parse(plan),revision:Number(revision)});
+      return [{affectedRows:1}, []];
+    }
+    if (sql.startsWith('INSERT INTO rb_training')) {
+      if (failInsert) throw Error('simulated insert failure');
+      for (let offset=0;offset<params.length;offset+=7) {
+        const [accountId,id,date,at,title,difficulty,items] = params.slice(offset,offset+7);
+        trace.inserted.push({accountId,id,date,at,title,difficulty,items:JSON.parse(items)});
+      }
+      stored.history.push(...trace.inserted);
+      return [{affectedRows:trace.inserted.length}, []];
+    }
+    if (sql.startsWith('SELECT profile,plan,revision')) return [[{profile:JSON.stringify(stored.profile),plan:JSON.stringify(stored.plan),revision:String(stored.revision)}], []];
+    if (sql.startsWith('SELECT workout_id AS id')) return [stored.history.map(row=>({id:row.id,date:row.date,at:row.at,title:row.title,difficulty:row.difficulty,items:JSON.stringify(row.items)})), []];
+    throw Error('Unexpected SQL: '+sql);
+  };
+  const connection = {execute,beginTransaction:async()=>{},commit:async()=>{trace.commits++;},rollback:async()=>{trace.rollbacks++;},release:()=>{trace.releases++;}};
+  return {pool:{getConnection:async()=>connection},stored,trace};
+}
+
+function sampleWorkout(id='session-1', title='Toàn thân A') {
+  return {id,date:'2026-12-10',at:'2026-12-10T11:30:00.000Z',title,difficulty:'Vừa',items:[{exercise:'squat',sets:[{reps:10,kg:0}]}]};
+}
+
+test('sync rejects malformed state before opening a database transaction', async () => {
+  let opened=false;
+  const pool={getConnection:async()=>{opened=true;throw Error('should not connect');}};
+  await assert.rejects(syncState(pool,'member-id',{...initialState(),profile:{...defaults,days:0}}),error=>error instanceof HttpError&&error.status===400);
+  assert.equal(opened,false);
+});
+
+test('sync atomically saves newer preferences and immutable deduplicated date history', async () => {
+  const {pool,stored,trace}=databaseFixture();
+  const state={...initialState(),profile:{...defaults,goal:'Tăng cơ'},revision:42,history:[sampleWorkout('repeat','First'),sampleWorkout('repeat','Last')]};
+  const result=await syncState(pool,'member-id',state);
+  assert.equal(result.revision,42);
+  assert.equal(result.profile.goal,'Tăng cơ');
+  assert.equal(result.history.length,1);
+  assert.equal(result.history[0].title,'Last');
+  assert.equal(trace.inserted.length,1);
+  assert.equal(trace.inserted[0].date,'2026-12-10');
+  assert.equal(trace.commits,1);
+  assert.equal(trace.rollbacks,0);
+  assert.equal(trace.releases,1);
+  assert.equal(stored.history[0].accountId,'member-id');
+});
+
+test('sync rolls the transaction back when a history write fails', async () => {
+  const {pool,trace}=databaseFixture({failInsert:true});
+  const state={...initialState(),revision:7,history:[sampleWorkout()]};
+  await assert.rejects(syncState(pool,'member-id',state),/simulated insert failure/);
+  assert.equal(trace.commits,0);
+  assert.equal(trace.rollbacks,1);
+  assert.equal(trace.releases,1);
+});
