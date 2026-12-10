@@ -102,6 +102,14 @@ test('history audit passes either one-sided date bound through to SQL', async ()
   assert.deepEqual(calls[1].params,['member-id','0000-01-01','2026-12-10']);
 });
 
+test('history audit returns not found without querying sessions for deleted accounts', async () => {
+  const calls=[];
+  const pool={execute:async(sql,params)=>{calls.push({sql,params});return [[],[]];}};
+  await assert.rejects(auditHistory(pool,'removed-id',{}),error=>error instanceof HttpError&&error.status===404);
+  assert.equal(calls.length,1);
+  assert.match(calls[0].sql,/FROM rb_accounts/);
+});
+
 test('sync blocks administrator accounts before changing member preferences', async () => {
   const {pool,trace,stored}=databaseFixture({role:'admin'});
   await assert.rejects(syncState(pool,'admin-id',{...initialState(),revision:4,history:[sampleWorkout()]}),
