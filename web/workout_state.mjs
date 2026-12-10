@@ -13,6 +13,11 @@ export function validSetInput(kind, value) {
   return false;
 }
 
+export function normalizeRestDuration(value) {
+  const duration = Number(value);
+  return REST_PRESETS.includes(duration) ? duration : 60;
+}
+
 export function secondsRemaining(deadline, now = Date.now()) {
   if (!Number.isFinite(deadline) || deadline <= 0) return 0;
   return Math.max(0, Math.ceil((deadline - now) / 1000));
