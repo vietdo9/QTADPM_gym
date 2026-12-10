@@ -93,4 +93,3 @@ export async function closePool() {
     await active.end();
   }
 }
-
