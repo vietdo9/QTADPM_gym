@@ -52,6 +52,13 @@ export function restDeadline(duration, now = Date.now()) {
   return now + normalizeRestDuration(duration) * 1000;
 }
 
+export function restoreRestTimer(draft) {
+  if (!draft || typeof draft !== 'object') return draft;
+  draft.rest = normalizeRestDuration(draft.rest);
+  draft.restUntil = Number.isFinite(draft.restUntil) && draft.restUntil > 0 ? draft.restUntil : 0;
+  return draft;
+}
+
 export function secondsRemaining(deadline, now = Date.now()) {
   if (!Number.isFinite(deadline) || deadline <= 0) return 0;
   return Math.max(0, Math.ceil((deadline - now) / 1000));

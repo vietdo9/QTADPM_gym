@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {attachSquatCount,canAddSet,canRemoveSet,formatRestClock,lastSetRequiresConfirmation,normalizeRestDuration,normalizeSet,normalizeSetCount,restDeadline,secondsRemaining,validSetInput} from '../web/workout_state.mjs';
+import {attachSquatCount,canAddSet,canRemoveSet,formatRestClock,lastSetRequiresConfirmation,normalizeRestDuration,normalizeSet,normalizeSetCount,restDeadline,restoreRestTimer,secondsRemaining,validSetInput} from '../web/workout_state.mjs';
 
 test('set counts stay within the supported range and reject fractions',()=>{
   assert.equal(normalizeSetCount(0),1);
@@ -53,4 +53,11 @@ test('rest duration only persists a supported preset',()=>{
   assert.equal(normalizeRestDuration(NaN),60);
   assert.equal(restDeadline(45,1000),46000);
   assert.equal(restDeadline(73,1000),61000);
+});
+
+test('restored timer keeps valid deadlines and resets malformed values',()=>{
+  const draft={rest:'45',restUntil:123456};
+  assert.equal(restoreRestTimer(draft),draft);
+  assert.deepEqual(draft,{rest:45,restUntil:123456});
+  assert.deepEqual(restoreRestTimer({rest:17,restUntil:'later'}),{rest:60,restUntil:0});
 });
