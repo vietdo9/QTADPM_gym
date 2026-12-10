@@ -64,3 +64,10 @@ test('non-finite timestamps are ignored without changing the active phase',()=>{
   [115,100,100,170,170].forEach((angle,i)=>counter.push(angle,400+i*100));
   assert.equal(counter.reps.length,1);
 });
+
+test('rep thresholds can be tuned for a deeper squat and stronger recovery',()=>{
+  const counter=createRepCounter({bottomAngle:110,returnAngle:165,minBottomMs:0});
+  [170,170,130,95,90,90,90,120,155,168,172,172,172].forEach((angle,i)=>counter.push(angle,i*100));
+  assert.equal(counter.reps.length,1);
+  assert.ok(counter.reps[0].angle<=110);
+});

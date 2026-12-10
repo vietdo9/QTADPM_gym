@@ -15,7 +15,11 @@ export function poseLeg(points,width,height) {
   return {leg,angle};
 }
 
-export function createRepCounter() {
+export function createRepCounter(options={}) {
+  const bottomAngle=Number.isFinite(options.bottomAngle)?Math.min(145,Math.max(90,options.bottomAngle)):122;
+  const returnAngle=Number.isFinite(options.returnAngle)?Math.min(175,Math.max(bottomAngle+5,options.returnAngle)):155;
+  const topAngle=Number.isFinite(options.topAngle)?Math.min(179,Math.max(returnAngle,options.topAngle)):157;
+  const minBottomMs=Number.isFinite(options.minBottomMs)?Math.min(1000,Math.max(0,options.minBottomMs)):120;
   let phase='ready';
   let estimate;
   let lowest=180;
@@ -34,11 +38,11 @@ export function createRepCounter() {
       if(missingSince!==null&&time-missingSince>650){phase='ready';estimate=undefined;bottomSince=null;}
       missingSince=null;
       estimate=estimate===undefined?angle:estimate*.42+angle*.58;
-      if(phase==='ready'&&estimate>=157)phase='up';
-      if(phase==='up'&&estimate<=122){phase='down';lowest=estimate;bottomSince=time;}
+      if(phase==='ready'&&estimate>=topAngle)phase='up';
+      if(phase==='up'&&estimate<=bottomAngle){phase='down';lowest=estimate;bottomSince=time;}
       if(phase!=='down')return false;
       lowest=Math.min(lowest,estimate);
-      if(estimate<155||time-bottomSince<120)return false;
+      if(estimate<returnAngle||time-bottomSince<minBottomMs)return false;
       reps.push({angle:Math.round(lowest),at:Math.round(time/1000)});
       phase='up';
       bottomSince=null;
