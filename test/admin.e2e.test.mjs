@@ -34,6 +34,17 @@ test('administrator can create, audit, and remove a synthetic account', {
   const adminToken = signedIn.data.token;
   assert.match(adminToken, /^[A-Za-z0-9_-]{43}$/);
 
+  const selfDemotion = await request('admin/edit', {
+    token: adminToken,
+    body: {id:signedIn.data.account.id,username,name: signedIn.data.account.name,password:'',role:'member'}
+  });
+  assert.equal(selfDemotion.status, 409, 'an administrator cannot remove their own administrator role');
+  const selfRemoval = await request('admin/remove', {
+    token: adminToken,
+    body: {id:signedIn.data.account.id,confirmation:username}
+  });
+  assert.equal(selfRemoval.status, 409, 'an administrator cannot remove the active account');
+
   const suffix = `${Date.now().toString(36)}${randomBytes(5).toString('hex')}`;
   const member = {
     username: `test_${suffix}`,
