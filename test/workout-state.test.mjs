@@ -43,6 +43,8 @@ test('rest clock clamps expired deadlines and formats minute boundaries',()=>{
   assert.equal(secondsRemaining(2999,1000),2);
   assert.equal(formatRestClock(60),'01:00');
   assert.equal(formatRestClock(-1),'00:00');
+  assert.equal(formatRestClock(Infinity),'00:00');
+  assert.equal(formatRestClock(NaN),'00:00');
 });
 
 test('rest duration only persists a supported preset',()=>{
