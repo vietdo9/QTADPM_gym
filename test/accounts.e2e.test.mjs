@@ -49,6 +49,19 @@ test('account authorization, password rotation, and logout work through the HTTP
   const adminGate = await request('admin/accounts', {token: firstToken});
   assert.equal(adminGate.status, 403, 'member tokens must not access administrator APIs');
 
+  const wrongCurrent = await request('password', {
+    token:firstToken,
+    body:{current:'wrong-current-password',password:nextPassword,confirm:nextPassword}
+  });
+  assert.equal(wrongCurrent.status, 400, 'password rotation checks the existing credential');
+  const mismatchedConfirmation = await request('password', {
+    token:firstToken,
+    body:{current:initialPassword,password:nextPassword,confirm:'different-new-password'}
+  });
+  assert.equal(mismatchedConfirmation.status, 400, 'password rotation requires a matching confirmation');
+  const retainedSession = await request('session', {token:firstToken});
+  assert.equal(retainedSession.status, 200, 'rejected password changes preserve the current session');
+
   const changed = await request('password', {
     token: firstToken,
     body: {current: initialPassword, password: nextPassword, confirm: nextPassword}
