@@ -6,7 +6,7 @@ import {auditHistory, syncState} from '../server/workouts.mjs';
 
 function databaseFixture({failInsert=false,role='member'}={}) {
   const stored = {profile:{...defaults},plan:defaultPlan(),revision:0,history:[]};
-  const trace = {commits:0,rollbacks:0,releases:0,inserted:[]};
+  const trace = {commits:0,rollbacks:0,releases:0,inserted:[],batchSizes:[]};
   const execute = async (sql, params=[]) => {
     if (sql.startsWith('SELECT role FROM rb_accounts')) return [[{role}], []];
     if (sql.startsWith('UPDATE rb_preferences')) {
@@ -16,12 +16,15 @@ function databaseFixture({failInsert=false,role='member'}={}) {
     }
     if (sql.startsWith('INSERT INTO rb_training')) {
       if (failInsert) throw Error('simulated insert failure');
+      trace.batchSizes.push(params.length / 7);
+      const batch=[];
       for (let offset=0;offset<params.length;offset+=7) {
         const [accountId,id,date,at,title,difficulty,items] = params.slice(offset,offset+7);
-        trace.inserted.push({accountId,id,date,at,title,difficulty,items:JSON.parse(items)});
+        batch.push({accountId,id,date,at,title,difficulty,items:JSON.parse(items)});
       }
-      stored.history.push(...trace.inserted);
-      return [{affectedRows:trace.inserted.length}, []];
+      trace.inserted.push(...batch);
+      stored.history.push(...batch);
+      return [{affectedRows:batch.length}, []];
     }
     if (sql.startsWith('SELECT profile,plan,revision')) return [[{profile:JSON.stringify(stored.profile),plan:JSON.stringify(stored.plan),revision:String(stored.revision)}], []];
     if (sql.startsWith('SELECT workout_id AS id')) return [stored.history.map(row=>({id:row.id,date:row.date,at:row.at,title:row.title,difficulty:row.difficulty,items:JSON.stringify(row.items)})), []];
@@ -108,4 +111,13 @@ test('sync blocks administrator accounts before changing member preferences', as
   assert.equal(trace.commits,0);
   assert.equal(trace.rollbacks,1);
   assert.equal(trace.releases,1);
+});
+
+test('sync writes large history in bounded batches of one hundred rows', async () => {
+  const {pool,trace}=databaseFixture();
+  const history=Array.from({length:205},(_,index)=>sampleWorkout('workout-'+index));
+  const result=await syncState(pool,'member-id',{...initialState(),revision:12,history});
+  assert.equal(result.history.length,205);
+  assert.deepEqual(trace.batchSizes,[100,100,5]);
+  assert.equal(trace.commits,1);
 });
