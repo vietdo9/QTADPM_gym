@@ -61,3 +61,21 @@ test('initialState creates independent nested profiles, plans, and histories', a
   assert.deepEqual(second.history, []);
   assert.equal(defaults.goal, 'Duy trì thói quen');
 });
+
+test('validPlan accepts inclusive day and exercise bounds but rejects duplicates', async () => {
+  const {validPlan} = await import('../web/model.mjs');
+  const plan = [
+    {day:0,title:'Start',exercises:[{exercise:'squat',sets:1,reps:1}]},
+    {day:6,title:'End',exercises:[
+      {exercise:'squat',sets:6,reps:50},{exercise:'pushup',sets:1,reps:1},
+      {exercise:'bridge',sets:1,reps:1},{exercise:'lunge',sets:1,reps:1},
+      {exercise:'deadbug',sets:1,reps:1},{exercise:'row',sets:1,reps:1},
+      {exercise:'press',sets:1,reps:1},{exercise:'rdl',sets:1,reps:1}
+    ]}
+  ];
+  assert.equal(validPlan(plan), true);
+  assert.equal(validPlan([{...plan[0]}, {...plan[1], day:0}]), false);
+  assert.equal(validPlan([{day:1,title:'Dup',exercises:[{exercise:'squat',sets:1,reps:1},{exercise:'squat',sets:1,reps:1}]}]), false);
+  assert.equal(validPlan([{day:1,title:'Bad bounds',exercises:[{exercise:'squat',sets:7,reps:1}]}]), false);
+  assert.equal(validPlan([{day:1,title:'Bad reps',exercises:[{exercise:'squat',sets:1,reps:51}]}]), false);
+});
