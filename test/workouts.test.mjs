@@ -84,3 +84,17 @@ test('history audit rejects impossible or reversed day filters', async () => {
   }
   assert.equal(queried,false);
 });
+
+test('history audit passes either one-sided date bound through to SQL', async () => {
+  const calls=[];
+  const pool={execute:async(sql,params)=>{
+    calls.push({sql,params});
+    if (sql.startsWith('SELECT id,username')) return [[{id:'member-id',username:'ana',name:'Ana'}],[]];
+    return [[],[]];
+  }};
+  await auditHistory(pool,'member-id',{from:'2026-12-01'});
+  assert.deepEqual(calls[1].params,['member-id','2026-12-01','9999-12-31']);
+  calls.length=0;
+  await auditHistory(pool,'member-id',{to:'2026-12-10'});
+  assert.deepEqual(calls[1].params,['member-id','0000-01-01','2026-12-10']);
+});
