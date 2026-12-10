@@ -14,4 +14,6 @@ The script uses `ANDROID_HOME` and `JAVA_HOME` when set, or the local defaults `
 
 The output is `release/NhipTap-v2-Android.apk`. The first build creates a local debug signing key under `android/.build/`; subsequent builds reuse it. ZIP timestamps are normalized, so repeated builds from identical inputs and this same key produce the same APK. The key and generated APK are ignored by Git.
 
+Before invoking Android tools, the script checks the requested build-tools version, SDK/JDK files, and the web shell, workout modules, MediaPipe model, and SIMD WebAssembly input. A missing input stops the build before packaging. The local debug key is for development and QA builds; distribution builds need a separately managed signing configuration.
+
 The bundled MediaPipe Tasks Vision runtime and lightweight pose model live under `web/vendor/`. Their upstream package metadata and Apache license are included beside the assets.
