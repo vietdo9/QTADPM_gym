@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {defaultPlan, defaults, initialState} from '../web/model.mjs';
 import {HttpError} from '../server/http.mjs';
-import {syncState} from '../server/workouts.mjs';
+import {auditHistory, syncState} from '../server/workouts.mjs';
 
 function databaseFixture({failInsert=false}={}) {
   const stored = {profile:{...defaults},plan:defaultPlan(),revision:0,history:[]};
@@ -65,4 +65,13 @@ test('sync rolls the transaction back when a history write fails', async () => {
   assert.equal(trace.commits,0);
   assert.equal(trace.rollbacks,1);
   assert.equal(trace.releases,1);
+});
+
+test('history audit rejects non-object ranges before querying accounts', async () => {
+  let queried=false;
+  const pool={execute:async()=>{queried=true;return [[],[]];}};
+  for (const range of [null, '2026-12-10', [], 4]) {
+    await assert.rejects(auditHistory(pool,'member-id',range),error=>error instanceof HttpError&&error.status===400);
+  }
+  assert.equal(queried,false);
 });
