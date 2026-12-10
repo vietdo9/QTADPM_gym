@@ -48,3 +48,16 @@ test('mergeState keeps the higher revision and deduplicates combined offline his
   assert.deepEqual(merged.history.map(entry => entry.id), ['local', 'remote', 'shared']);
   assert.equal(new Set(merged.history.map(entry => entry.id)).size, 3);
 });
+
+test('initialState creates independent nested profiles, plans, and histories', async () => {
+  const {initialState, defaults} = await import('../web/model.mjs');
+  const first = initialState();
+  const second = initialState();
+  first.profile.goal = 'Tăng cơ';
+  first.plan[0].exercises[0].sets = 6;
+  first.history.push({id:'only-first'});
+  assert.equal(second.profile.goal, defaults.goal);
+  assert.notEqual(second.plan[0].exercises[0].sets, 6);
+  assert.deepEqual(second.history, []);
+  assert.equal(defaults.goal, 'Duy trì thói quen');
+});
