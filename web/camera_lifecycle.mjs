@@ -6,3 +6,7 @@ export function createCameraOperationGate() {
     isCurrent(token) { return token === generation; }
   };
 }
+
+export function shouldStopCameraOnBackground(stream, starting) {
+  return Boolean(stream || starting);
+}
