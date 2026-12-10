@@ -12,12 +12,15 @@ test('profile form converts numbers and rejects invalid choices and bounds',()=>
   assert.equal(value.minutes,45);
   assert.throws(()=>readProfile({...defaults,days:'0'}),/Kiểm tra/);
   assert.throws(()=>readProfile({...defaults,gear:'unknown'}),/Kiểm tra/);
+  assert.throws(()=>readProfile(null),/Kiểm tra/);
 });
 
 test('plan day editor keeps sorted, validated plans and prevents duplicate exercises or dates',()=>{
   const plan=defaultPlan({...defaults,days:3});
   const moved={...plan[0],day:6};
   const updated=replacePlanDay(plan,0,moved);
+  assert.equal(plan[0].day,0,'editing returns a new plan without mutating the saved plan');
+  assert.notEqual(updated[0].exercises,plan[0].exercises);
   assert.equal(updated[0].day,2);
   assert.equal(updated.at(-1).day,6);
   assert.throws(()=>replacePlanDay(plan,0,{...plan[0],day:plan[1].day}),/Kiểm tra/);

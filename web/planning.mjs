@@ -6,14 +6,15 @@ const number = (label,name,value,min,max)=>`<label>${label}<input name="${name}"
 const pairs = values=>values.map(value=>[value,value]);
 
 export function readProfile(data) {
+  if(!data||typeof data!=='object')throw Error('Kiểm tra mục tiêu, dụng cụ, số buổi và thời lượng mỗi buổi.');
   const profile={...data,days:Number(data.days),minutes:Number(data.minutes)};
   if(!validProfile(profile))throw Error('Kiểm tra mục tiêu, dụng cụ, số buổi và thời lượng mỗi buổi.');
   return profile;
 }
 
 export function replacePlanDay(plan,index,draft) {
-  if(!Number.isInteger(index)||index<0||index>=plan.length)throw Error('Buổi tập không còn trong giáo án.');
-  const next=plan.map((item,i)=>i===index?draft:item).sort((a,b)=>a.day-b.day);
+  if(!Array.isArray(plan)||!Number.isInteger(index)||index<0||index>=plan.length)throw Error('Buổi tập không còn trong giáo án.');
+  const next=plan.map((item,i)=>i===index?{...draft,exercises:Array.isArray(draft?.exercises)?draft.exercises.map(entry=>({...entry})):draft?.exercises}:item).sort((a,b)=>a.day-b.day);
   if(!validPlan(next))throw Error('Kiểm tra tên buổi, ngày tập và các bài bị trùng.');
   return next;
 }
