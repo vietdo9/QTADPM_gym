@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {canAddSet,canRemoveSet,formatRestClock,lastSetRequiresConfirmation,normalizeRestDuration,normalizeSet,normalizeSetCount,restDeadline,secondsRemaining,validSetInput} from '../web/workout_state.mjs';
+import {attachSquatCount,canAddSet,canRemoveSet,formatRestClock,lastSetRequiresConfirmation,normalizeRestDuration,normalizeSet,normalizeSetCount,restDeadline,secondsRemaining,validSetInput} from '../web/workout_state.mjs';
 
 test('set counts stay within the supported range and reject fractions',()=>{
   assert.equal(normalizeSetCount(0),1);
@@ -23,6 +23,14 @@ test('workout input accepts bounded reps and quarter-kilogram increments',()=>{
   assert.equal(validSetInput('reps',2.5),false);
   assert.equal(validSetInput('kg',12.25),true);
   assert.equal(validSetInput('kg',12.1),false);
+});
+
+test('camera counts fill only the next open squat set and cap reps',()=>{
+  const draft={items:[{exercise:'squat',sets:[{done:true,reps:8},{done:false,reps:8}]}]};
+  assert.equal(attachSquatCount(draft,240),true);
+  assert.deepEqual(draft.items[0].sets,[{done:true,reps:8},{done:true,reps:200}]);
+  assert.equal(attachSquatCount(draft,6),false);
+  assert.equal(attachSquatCount(draft,0),false);
 });
 
 test('restored set values fall back safely without clearing completion state',()=>{

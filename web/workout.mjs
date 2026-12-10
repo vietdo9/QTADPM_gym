@@ -1,6 +1,6 @@
 import {catalog,difficulties,localDay} from './model.mjs';
 import {choices,esc,formAction,issueBox,pageHead} from './ui.mjs';
-import {REST_PRESETS,canAddSet,canRemoveSet,formatRestClock,lastSetRequiresConfirmation,normalizeRestDuration,normalizeSet,normalizeSetCount,restDeadline,secondsRemaining,validSetInput} from './workout_state.mjs';
+import {REST_PRESETS,attachSquatCount,canAddSet,canRemoveSet,formatRestClock,lastSetRequiresConfirmation,normalizeRestDuration,normalizeSet,normalizeSetCount,restDeadline,secondsRemaining,validSetInput} from './workout_state.mjs';
 
 export function makeDraft(plan) {
   return {title:plan.title,rest:60,restUntil:0,difficulty:'Vừa',items:plan.exercises.map(item=>({
@@ -9,12 +9,7 @@ export function makeDraft(plan) {
   }))};
 }
 export function attachSquats(draft,count) {
-  if (!draft || !Number.isInteger(count) || count<1) return false;
-  const squat = draft.items.find(item=>item.exercise==='squat');
-  const slot = squat?.sets.find(set=>!set.done);
-  if (!slot) return false;
-  Object.assign(slot,{done:true,reps:Math.min(count,200)});
-  return true;
+  return attachSquatCount(draft,count);
 }
 export function mountWorkout(root,ctx) {
   const draft=ctx.draft;
