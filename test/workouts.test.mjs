@@ -75,3 +75,12 @@ test('history audit rejects non-object ranges before querying accounts', async (
   }
   assert.equal(queried,false);
 });
+
+test('history audit rejects impossible or reversed day filters', async () => {
+  let queried=false;
+  const pool={execute:async()=>{queried=true;return [[],[]];}};
+  for (const range of [{from:'2026-02-30'}, {to:'2026-12-11T00:00:00Z'}, {from:'2026-12-11',to:'2026-12-10'}]) {
+    await assert.rejects(auditHistory(pool,'member-id',range),error=>error instanceof HttpError&&error.status===400);
+  }
+  assert.equal(queried,false);
+});
