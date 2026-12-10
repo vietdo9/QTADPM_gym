@@ -43,6 +43,8 @@ test('weekly summary counts scheduled training days, volume and out-of-plan sess
   assert.equal(result.totals.load,600);
   assert.equal(result.scheduled,3);
   assert.equal(result.completed,1);
+  assert.equal(result.missed,2);
+  assert.equal(result.extraWorkouts,1);
   assert.equal(result.completionRate,33);
   assert.equal(result.days[3].scheduled,false);
   assert.equal(result.records.some(item=>item.id==='older'),false);
