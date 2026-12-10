@@ -19,7 +19,8 @@ export function summarizeWeek(history,plan,date=new Date()) {
 }
 
 export function filterHistory(history,{from='',to='',exercise=''}={}) {
-  if((from&&!validDay(from))||(to&&!validDay(to))||(from&&to&&from>to))return [];
+  if(!Array.isArray(history)||(from&&!validDay(from))||(to&&!validDay(to))||(from&&to&&from>to)||
+    (exercise&&!Object.hasOwn(catalog,exercise)))return [];
   return history.filter(item=>(!from||item.date>=from)&&(!to||item.date<=to)&&
     (!exercise||item.items.some(block=>block.exercise===exercise)));
 }
