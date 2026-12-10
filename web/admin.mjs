@@ -63,8 +63,16 @@ export async function mountAdmin(root,ctx,page) {
     const results=content.querySelector('[data-results]');
     const render=async values=>{
       const request=++sequence;
-      const {sessions}=await ctx.api('admin/history',values);
-      if (request===sequence&&screen.isConnected) results.innerHTML=workoutList(sessions);
+      try {
+        const {sessions}=await ctx.api('admin/history',values);
+        if (request===sequence&&screen.isConnected) results.innerHTML=workoutList(sessions);
+      } catch(error) {
+        const problem=form.querySelector('[data-problem]');
+        if (request===sequence&&screen.isConnected&&problem) {
+          problem.hidden=false;
+          problem.textContent=error.message;
+        }
+      }
     };
     formAction(form,render);
     form.elements.id.addEventListener('change',()=>form.requestSubmit());
