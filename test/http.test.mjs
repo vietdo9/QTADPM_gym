@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {Readable} from 'node:stream';
 import {readJson} from '../server/http.mjs';
 
-const request = (body, contentType = 'application/json') => Object.assign(Readable.from([Buffer.from(body)]), {
+const request = (body, contentType = 'application/json') => Object.assign(Readable.from([Buffer.isBuffer(body) ? body : Buffer.from(body)]), {
   headers:{'content-type':contentType}
 });
 
@@ -24,4 +24,8 @@ test('JSON request parser rejects primitive and array payloads with a client err
   for (const body of ['null', 'false', '3', '"state"', '[]']) {
     await assert.rejects(readJson(request(body)), error => error.status === 400);
   }
+});
+
+test('JSON request parser rejects invalid UTF-8 instead of silently replacing bytes', async () => {
+  await assert.rejects(readJson(request(Buffer.from([0x7b, 0x22, 0x78, 0x22, 0x3a, 0xff, 0x7d]))), error => error.status === 400);
 });
