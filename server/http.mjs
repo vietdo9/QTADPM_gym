@@ -3,9 +3,12 @@ export class HttpError extends Error {
 }
 
 export async function readJson(request) {
-  if (!/^application\/json(?:;|$)/i.test(request.headers['content-type'] || '')) {
+  const contentType = request.headers['content-type'] || '';
+  if (!/^application\/json(?:\s*;|$)/i.test(contentType)) {
     throw new HttpError(415, 'Yêu cầu phải gửi dữ liệu JSON.');
   }
+  const charset = /;\s*charset\s*=\s*"?([^;"\s]+)"?/i.exec(contentType)?.[1];
+  if (charset && charset.toLowerCase() !== 'utf-8') throw new HttpError(415, 'Dữ liệu JSON phải dùng mã hóa UTF-8.');
   const chunks = [];
   let size = 0;
   for await (const chunk of request.iterator({destroyOnReturn: false})) {
