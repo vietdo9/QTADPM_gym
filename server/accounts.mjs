@@ -11,7 +11,7 @@ const digest = token=>createHash('sha256').update(token).digest();
 const lifetime = 14*24*60*60*1000;
 const userPattern = /^[a-z0-9_]{3,30}$/;
 const normalize = name => typeof name==='string' ? name.trim().toLowerCase() : '';
-export const validPassword = password => typeof password==='string' && password.length>=8 && password.length<=128;
+export const validPassword = password => typeof password==='string' && [...password].length>=8 && [...password].length<=128;
 export const safeAccount = ({id,username,name,role})=>({id,username,name,role});
 const unauthenticated = ()=>new HttpError(401,'Thông tin đăng nhập hoặc phiên truy cập không hợp lệ.');
 

@@ -34,6 +34,9 @@ test('password validation enforces the documented length bounds', () => {
   assert.equal(validPassword('x'.repeat(128)), true);
   assert.equal(validPassword('x'.repeat(129)), false);
   assert.equal(validPassword(null), false);
+  assert.equal(validPassword('💪'.repeat(8)), true);
+  assert.equal(validPassword('💪'.repeat(7)), false);
+  assert.equal(validPassword('💪'.repeat(129)), false);
 });
 
 test('password hashes use a fresh salt and verify without storing the password', async () => {
