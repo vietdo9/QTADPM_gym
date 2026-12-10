@@ -111,6 +111,9 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onStop() {
+        PermissionRequest pending = cameraRequest;
+        cameraRequest = null;
+        if (pending != null) pending.deny();
         browser.evaluateJavascript("document.dispatchEvent(new Event('nhiptap:background'))", null);
         browser.onPause();
         super.onStop();
@@ -124,6 +127,18 @@ public final class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle state) {
         browser.saveState(state);
         super.onSaveInstanceState(state);
+    }
+
+    @Override protected void onDestroy() {
+        PermissionRequest pending = cameraRequest;
+        cameraRequest = null;
+        if (pending != null) pending.deny();
+        if (browser != null) {
+            browser.stopLoading();
+            browser.destroy();
+            browser = null;
+        }
+        super.onDestroy();
     }
 
     @Override public void onBackPressed() {
