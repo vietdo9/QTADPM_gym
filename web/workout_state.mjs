@@ -1,0 +1,24 @@
+export const REST_PRESETS = Object.freeze([30, 45, 60, 90, 120]);
+export const MAX_SETS_PER_EXERCISE = 10;
+
+export function normalizeSetCount(value) {
+  const count = Number(value);
+  return Number.isInteger(count) ? Math.max(1, Math.min(MAX_SETS_PER_EXERCISE, count)) : 1;
+}
+
+export function validSetInput(kind, value) {
+  if (!Number.isFinite(value)) return false;
+  if (kind === 'reps') return Number.isInteger(value) && value >= 1 && value <= 200;
+  if (kind === 'kg') return value >= 0 && value <= 500 && Number.isInteger(value * 4);
+  return false;
+}
+
+export function secondsRemaining(deadline, now = Date.now()) {
+  if (!Number.isFinite(deadline) || deadline <= 0) return 0;
+  return Math.max(0, Math.ceil((deadline - now) / 1000));
+}
+
+export function formatRestClock(seconds) {
+  const safe = Math.max(0, Math.floor(seconds));
+  return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`;
+}

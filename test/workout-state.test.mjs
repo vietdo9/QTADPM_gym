@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {formatRestClock,normalizeSetCount,secondsRemaining,validSetInput} from '../web/workout_state.mjs';
+
+test('set counts stay within the supported range and reject fractions',()=>{
+  assert.equal(normalizeSetCount(0),1);
+  assert.equal(normalizeSetCount(4.5),1);
+  assert.equal(normalizeSetCount(99),10);
+});
+
+test('workout input accepts bounded reps and quarter-kilogram increments',()=>{
+  assert.equal(validSetInput('reps',200),true);
+  assert.equal(validSetInput('reps',2.5),false);
+  assert.equal(validSetInput('kg',12.25),true);
+  assert.equal(validSetInput('kg',12.1),false);
+});
+
+test('rest clock clamps expired deadlines and formats minute boundaries',()=>{
+  assert.equal(secondsRemaining(900,1000),0);
+  assert.equal(secondsRemaining(2999,1000),2);
+  assert.equal(formatRestClock(60),'01:00');
+  assert.equal(formatRestClock(-1),'00:00');
+});
