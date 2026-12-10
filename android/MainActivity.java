@@ -62,7 +62,7 @@ public final class MainActivity extends Activity {
 
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
-                if (!local(uri)) return null;
+                if (!local(uri)) return "https".equals(uri.getScheme()) ? null : notFound();
                 String path = uri.getPath();
                 if (path == null || path.equals("/")) path = "/index.html";
                 if (!path.matches("/[A-Za-z0-9_./-]+") || path.contains("..")) return notFound();
