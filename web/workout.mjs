@@ -1,6 +1,6 @@
 import {catalog,difficulties,localDay} from './model.mjs';
 import {choices,esc,formAction,issueBox,pageHead} from './ui.mjs';
-import {MAX_SETS_PER_EXERCISE,REST_PRESETS,formatRestClock,normalizeSetCount,secondsRemaining,validSetInput} from './workout_state.mjs';
+import {MAX_SETS_PER_EXERCISE,REST_PRESETS,formatRestClock,normalizeRestDuration,normalizeSetCount,restDeadline,secondsRemaining,validSetInput} from './workout_state.mjs';
 
 export function makeDraft(plan) {
   return {title:plan.title,rest:60,restUntil:0,difficulty:'Vừa',items:plan.exercises.map(item=>({
@@ -36,8 +36,8 @@ export function mountWorkout(root,ctx) {
         ${item.exercise==='squat'?'<a class="text-action" href="#camera">Đếm squat qua camera</a>':''}</div></fieldset>`).join('')}
       ${choices('Cảm nhận','difficulty',difficulties.map(value=>[value,value]),draft.difficulty)}
       ${issueBox}<div class="actions"><button class="primary" type="submit">Lưu buổi tập</button><button type="button" class="secondary" data-discard>Bỏ buổi</button></div></form>`;
-    root.querySelector('[data-rest-duration]').onchange=event=>{draft.rest=Number(event.target.value);ctx.saveDraft();};
-    root.querySelector('[data-start-rest]').onclick=()=>{draft.restUntil=Date.now()+draft.rest*1000;ctx.saveDraft();clock();};
+    root.querySelector('[data-rest-duration]').onchange=event=>{draft.rest=normalizeRestDuration(event.target.value);ctx.saveDraft();};
+    root.querySelector('[data-start-rest]').onclick=()=>{draft.restUntil=restDeadline(draft.rest);ctx.saveDraft();clock();};
     const form=root.querySelector('form');
     form.addEventListener('input',event=>{
       const input=event.target;
@@ -46,7 +46,7 @@ export function mountWorkout(root,ctx) {
         const target=draft.items[Number(row.dataset.i)].sets[Number(row.dataset.j)];
         if (input.type==='checkbox') {
           target.done=input.checked;
-          if (target.done) draft.restUntil=Date.now()+draft.rest*1000;
+          if (target.done) draft.restUntil=restDeadline(draft.rest);
         } else if (input.validity.valid&&validSetInput(input.dataset.kind,input.valueAsNumber)) target[input.dataset.kind]=input.valueAsNumber;
       } else if (input.name==='difficulty') draft.difficulty=input.value;
       ctx.saveDraft();

@@ -18,6 +18,10 @@ export function normalizeRestDuration(value) {
   return REST_PRESETS.includes(duration) ? duration : 60;
 }
 
+export function restDeadline(duration, now = Date.now()) {
+  return now + normalizeRestDuration(duration) * 1000;
+}
+
 export function secondsRemaining(deadline, now = Date.now()) {
   if (!Number.isFinite(deadline) || deadline <= 0) return 0;
   return Math.max(0, Math.ceil((deadline - now) / 1000));
