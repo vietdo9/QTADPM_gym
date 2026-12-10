@@ -1,6 +1,14 @@
 export const REST_PRESETS = Object.freeze([30, 45, 60, 90, 120]);
 export const MAX_SETS_PER_EXERCISE = 10;
 
+export function canAddSet(sets) {
+  return Array.isArray(sets) && sets.length < MAX_SETS_PER_EXERCISE;
+}
+
+export function canRemoveSet(sets) {
+  return Array.isArray(sets) && sets.length > 1;
+}
+
 export function normalizeSetCount(value) {
   const count = Number(value);
   return Number.isInteger(count) ? Math.max(1, Math.min(MAX_SETS_PER_EXERCISE, count)) : 1;

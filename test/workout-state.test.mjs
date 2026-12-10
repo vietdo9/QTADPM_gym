@@ -1,11 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {formatRestClock,normalizeRestDuration,normalizeSet,normalizeSetCount,restDeadline,secondsRemaining,validSetInput} from '../web/workout_state.mjs';
+import {canAddSet,canRemoveSet,formatRestClock,normalizeRestDuration,normalizeSet,normalizeSetCount,restDeadline,secondsRemaining,validSetInput} from '../web/workout_state.mjs';
 
 test('set counts stay within the supported range and reject fractions',()=>{
   assert.equal(normalizeSetCount(0),1);
   assert.equal(normalizeSetCount(4.5),1);
   assert.equal(normalizeSetCount(99),10);
+});
+
+test('set controls preserve one required set and enforce the maximum',()=>{
+  assert.equal(canRemoveSet([]),false);
+  assert.equal(canRemoveSet([{}]),false);
+  assert.equal(canRemoveSet([{},{}]),true);
+  assert.equal(canAddSet(Array(9).fill({})),true);
+  assert.equal(canAddSet(Array(10).fill({})),false);
 });
 
 test('workout input accepts bounded reps and quarter-kilogram increments',()=>{
