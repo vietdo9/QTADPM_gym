@@ -51,6 +51,9 @@ test('weekly summary counts scheduled training days, volume and out-of-plan sess
   assert.equal(result.totals.sets,3);
   assert.equal(result.totals.reps,30);
   assert.equal(result.totals.load,600);
+  assert.equal(result.days[0].load,400);
+  assert.equal(result.days[0].reps,20);
+  assert.equal(result.days[0].workouts,1);
   assert.equal(result.scheduled,3);
   assert.equal(result.completed,1);
   assert.equal(result.missed,2);
