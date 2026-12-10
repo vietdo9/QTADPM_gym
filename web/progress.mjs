@@ -1,4 +1,4 @@
-import {catalog,countMetric,localDay,weekDays} from './model.mjs';
+import {catalog,countMetric,localDay,validDay,weekDays} from './model.mjs';
 import {dayLabel,choices,esc,pageHead} from './ui.mjs';
 import {requestCoach} from './planning.mjs';
 
@@ -16,6 +16,12 @@ export function summarizeWeek(history,plan,date=new Date()) {
   const scheduled=days.filter(day=>day.scheduled).length;
   const completed=days.filter(day=>day.scheduled&&day.workouts>0).length;
   return {records,days,totals,scheduled,completed,completionRate:scheduled?Math.round(completed/scheduled*100):0};
+}
+
+export function filterHistory(history,{from='',to='',exercise=''}={}) {
+  if((from&&!validDay(from))||(to&&!validDay(to))||(from&&to&&from>to))return [];
+  return history.filter(item=>(!from||item.date>=from)&&(!to||item.date<=to)&&
+    (!exercise||item.items.some(block=>block.exercise===exercise)));
 }
 
 export function mountHome(root,ctx) {
@@ -62,7 +68,7 @@ export function mountProgress(root,ctx) {
     const from=root.querySelector('[name=from]').value;
     const to=root.querySelector('[name=to]').value;
     const exercise=root.querySelector('[name=exercise]').value;
-    const match=history.filter(item=>(!from||item.date>=from)&&(!to||item.date<=to)&&(!exercise||item.items.some(block=>block.exercise===exercise)));
+    const match=filterHistory(history,{from,to,exercise});
     list.innerHTML=match.length?match.map(item=>`<details class="audit-workout"><summary><strong>${esc(item.title)}</strong>
       <span class="muted">${dayLabel(item.date)} · ${esc(item.difficulty)} · ${countMetric([item]).sets} hiệp</span></summary>
       ${item.items.map(block=>`<div class="audit-exercise"><strong>${esc(catalog[block.exercise][0])}</strong>
