@@ -1,6 +1,6 @@
 import {catalog,difficulties,localDay} from './model.mjs';
 import {choices,esc,formAction,issueBox,pageHead} from './ui.mjs';
-import {REST_PRESETS,canAddSet,canRemoveSet,formatRestClock,normalizeRestDuration,normalizeSet,normalizeSetCount,restDeadline,secondsRemaining,validSetInput} from './workout_state.mjs';
+import {REST_PRESETS,canAddSet,canRemoveSet,formatRestClock,lastSetRequiresConfirmation,normalizeRestDuration,normalizeSet,normalizeSetCount,restDeadline,secondsRemaining,validSetInput} from './workout_state.mjs';
 
 export function makeDraft(plan) {
   return {title:plan.title,rest:60,restUntil:0,difficulty:'Vừa',items:plan.exercises.map(item=>({
@@ -62,7 +62,7 @@ export function mountWorkout(root,ctx) {
       }else if(remove){
         const item=draft.items[Number(remove.dataset.removeSet)];
         if(!item||!canRemoveSet(item.sets))return;
-        if(item.sets.at(-1).done&&!window.confirm('Bỏ hiệp đã ghi này?'))return;
+        if(lastSetRequiresConfirmation(item.sets)&&!window.confirm('Bỏ hiệp đã ghi này?'))return;
         item.sets.pop();
       }else if(event.target.closest('[data-discard]')){
         if(window.confirm('Bỏ kết quả buổi tập đang nhập?'))ctx.discard();
