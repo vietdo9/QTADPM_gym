@@ -56,6 +56,8 @@ test('AI review sends only this week’s selected workout fields and returns a v
   assert.equal(JSON.stringify(input).includes('should not leave the server'),false);
   assert.deepEqual(Object.keys(input.profile),['goal','level','gear','days','minutes']);
   assert.equal(input.report.workouts,1);
+  assert.match(sent.options.body,/report\.workouts bằng 0/);
+  assert.match(sent.options.body,/tối đa 15 buổi/);
   assert.match(result.message,/một buổi/);
 });
 
