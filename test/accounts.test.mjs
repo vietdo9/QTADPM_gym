@@ -73,6 +73,18 @@ test('registration, login, session identity, and logout form one token lifecycle
   await assert.rejects(login(pool, {username: 'mai_01', password: 'wrong-password'}), error => error.status === 401);
 });
 
+test('registration rejects mismatched confirmation and duplicate normalized usernames', async () => {
+  const pool = new AccountPool();
+  const details = {username: 'New_Member', name: 'New Member', password: 'sample-pass-2026'};
+  await assert.rejects(register(pool, {...details, confirm: 'different-password'}),
+    error => error instanceof HttpError && error.status === 400);
+  assert.equal(pool.accounts.length, 0);
+  await register(pool, {...details, confirm: details.password});
+  await assert.rejects(register(pool, {...details, username: ' new_member ', confirm: details.password}),
+    error => error instanceof HttpError && error.status === 409);
+  assert.equal(pool.accounts.length, 1);
+});
+
 test('login treats a malformed stored password hash as an authentication failure', async () => {
   const pool = new AccountPool();
   pool.accounts.push({id: 'damaged', username: 'mai_01', name: 'Mai', role: 'member', hash: 'broken:hash'});
