@@ -22,6 +22,7 @@ export function replacePlanDay(plan,index,draft) {
 
 export function proposalPlan(proposal,profile) {
   const plan=proposal?.plan;
+  if(!validProfile(profile))throw Error('Đề xuất không còn phù hợp với hồ sơ hiện tại. Hãy tạo lại giáo án.');
   const allowed=entry=>profile.gear==='dumbbell'||catalog[entry.exercise]?.[2]==='body';
   if(!validPlan(plan)||plan.length!==profile.days||plan.some(day=>day.exercises.some(entry=>!allowed(entry))))
     throw Error('Đề xuất không còn phù hợp với hồ sơ hiện tại. Hãy tạo lại giáo án.');
