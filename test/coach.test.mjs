@@ -77,6 +77,19 @@ test('AI review sorts its sample by recency and reports full-week metrics',async
   assert.deepEqual(input.report,{workouts:17,sets:17,reps:153,load:3060});
 });
 
+test('AI review reports an empty week explicitly with zeroed totals',async()=>{
+  const state=initialState();
+  state.history=[];
+  let body;
+  await coach('review',state,{key:'mock-key',request:async(url,options)=>{
+    body=JSON.parse(options.body);
+    return response({message:'Chưa có buổi tập nào được ghi nhận.',plan:state.plan});
+  }});
+  assert.deepEqual(JSON.parse(body.input).report,{workouts:0,sets:0,reps:0,load:0});
+  assert.deepEqual(JSON.parse(body.input).sessions,[]);
+  assert.match(body.instructions,/report\.workouts bằng 0/);
+});
+
 test('AI rejects malformed, out-of-equipment and extra-field proposals',async()=>{
   const state=initialState();
   const bad=[
