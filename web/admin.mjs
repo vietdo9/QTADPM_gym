@@ -31,7 +31,7 @@ export async function mountAdmin(root,ctx,page) {
       ${field('Tên hiển thị','name',{value:row?.name,max:60})}
       ${field('Tên đăng nhập','username',{value:row?.username,min:3,max:30,attrs:'pattern="[a-zA-Z0-9_]{3,30}"'})}
       ${self?'':choices('Vai trò','role',Object.entries(roleLabels),row?.role)}
-      ${self?'':field(row?'Mật khẩu mới (tùy chọn)':'Mật khẩu','password',{type:'password',min:8,max:128,required:!row,attrs:'autocomplete="new-password"'})}
+      ${self?'':field(row?'Mật khẩu mới (tùy chọn)':'Mật khẩu','password',{type:'password',min:8,required:!row,attrs:'autocomplete="new-password"'})}
       ${issueBox}<button class="primary" type="submit">Lưu tài khoản</button></form>`);
     formAction(dialog.querySelector('form'),async data=>{
       await ctx.api(row?'admin/edit':'admin/add',{...data,id:row?.id,role:self?'admin':data.role});
