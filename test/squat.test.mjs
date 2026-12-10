@@ -56,3 +56,11 @@ test('invalid angle samples cannot perturb a completed repetition',()=>{
   [NaN,Infinity,-1].forEach((angle,i)=>counter.push(angle,700+i*100));
   assert.equal(counter.reps.length,1);
 });
+
+test('non-finite timestamps are ignored without changing the active phase',()=>{
+  const counter=createRepCounter();
+  [170,170,115,100].forEach((angle,i)=>counter.push(angle,i*100));
+  counter.push(170,NaN);
+  [115,100,100,170,170].forEach((angle,i)=>counter.push(angle,400+i*100));
+  assert.equal(counter.reps.length,1);
+});

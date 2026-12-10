@@ -25,12 +25,13 @@ export function createRepCounter() {
   return {
     reps,
     push(angle,time) {
+      if(!Number.isFinite(time))return false;
       if(!Number.isFinite(angle)){
         missingSince ??= time;
-        if(time-missingSince>650){phase='ready';estimate=undefined;}
+        if(time-missingSince>650){phase='ready';estimate=undefined;bottomSince=null;}
         return false;
       }
-      if(missingSince!==null&&time-missingSince>650){phase='ready';estimate=undefined;}
+      if(missingSince!==null&&time-missingSince>650){phase='ready';estimate=undefined;bottomSince=null;}
       missingSince=null;
       estimate=estimate===undefined?angle:estimate*.42+angle*.58;
       if(phase==='ready'&&estimate>=157)phase='up';
