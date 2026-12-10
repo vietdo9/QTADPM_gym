@@ -1,10 +1,11 @@
 import {catalog,difficulties,localDay} from './model.mjs';
 import {choices,esc,formAction,issueBox,pageHead} from './ui.mjs';
-import {MAX_SETS_PER_EXERCISE,REST_PRESETS,formatRestClock,normalizeRestDuration,normalizeSetCount,restDeadline,secondsRemaining,validSetInput} from './workout_state.mjs';
+import {MAX_SETS_PER_EXERCISE,REST_PRESETS,formatRestClock,normalizeRestDuration,normalizeSet,normalizeSetCount,restDeadline,secondsRemaining,validSetInput} from './workout_state.mjs';
 
 export function makeDraft(plan) {
   return {title:plan.title,rest:60,restUntil:0,difficulty:'Vừa',items:plan.exercises.map(item=>({
-    exercise:item.exercise,defaultReps:item.reps,sets:Array.from({length:normalizeSetCount(item.sets)},()=>({reps:item.reps,kg:0,done:false}))
+    exercise:item.exercise,defaultReps:validSetInput('reps',item.reps)?item.reps:1,
+    sets:Array.from({length:normalizeSetCount(item.sets)},()=>normalizeSet({reps:item.reps,kg:0,done:false},1))
   }))};
 }
 export function attachSquats(draft,count) {
