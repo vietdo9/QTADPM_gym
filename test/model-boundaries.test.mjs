@@ -79,3 +79,20 @@ test('validPlan accepts inclusive day and exercise bounds but rejects duplicates
   assert.equal(validPlan([{day:1,title:'Bad bounds',exercises:[{exercise:'squat',sets:7,reps:1}]}]), false);
   assert.equal(validPlan([{day:1,title:'Bad reps',exercises:[{exercise:'squat',sets:1,reps:51}]}]), false);
 });
+
+test('validWorkout enforces unique exercises and inclusive set value bounds', async () => {
+  const {validWorkout} = await import('../web/model.mjs');
+  const workout = {
+    id:'workout_1', date:'2024-02-29', at:'2024-02-29T12:00:00.000Z',
+    title:'Leap day', difficulty:'Vừa', items:[
+      {exercise:'squat',sets:[{reps:1,kg:0},{reps:200,kg:500}]},
+      {exercise:'row',sets:[{reps:10,kg:12.5}]}
+    ]
+  };
+  assert.equal(validWorkout(workout), true);
+  assert.equal(validWorkout({...workout, items:[...workout.items, workout.items[0]]}), false);
+  assert.equal(validWorkout({...workout, items:[{...workout.items[0], sets:[{reps:0,kg:0}]}]}), false);
+  assert.equal(validWorkout({...workout, items:[{...workout.items[0], sets:[{reps:201,kg:0}]}]}), false);
+  assert.equal(validWorkout({...workout, items:[{...workout.items[0], sets:[{reps:1,kg:500.01}]}]}), false);
+  assert.equal(validWorkout({...workout, id:'bad id'}), false);
+});
