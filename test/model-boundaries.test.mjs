@@ -36,3 +36,15 @@ test('defaultPlan keeps scheduled days unique and substitutes only bodyweight ge
   const dumbbellPlan = defaultPlan({...defaults, days:5, gear:'dumbbell'});
   assert.ok(dumbbellPlan.flatMap(day => day.exercises).some(item => catalog[item.exercise][2] === 'dumbbell'));
 });
+
+test('mergeState keeps the higher revision and deduplicates combined offline history', async () => {
+  const {mergeState} = await import('../web/model.mjs');
+  const session = (id, at) => ({id, at});
+  const local = {revision:8, profile:{source:'local'}, history:[session('shared','2026-12-01T10:00:00Z'), session('local','2026-12-03T10:00:00Z')]};
+  const remote = {revision:7, profile:{source:'remote'}, history:[session('shared','2026-12-01T10:00:00Z'), session('remote','2026-12-02T10:00:00Z')]};
+  const merged = mergeState(local, remote);
+  assert.equal(merged.revision, 8);
+  assert.equal(merged.profile.source, 'local');
+  assert.deepEqual(merged.history.map(entry => entry.id), ['local', 'remote', 'shared']);
+  assert.equal(new Set(merged.history.map(entry => entry.id)).size, 3);
+});
