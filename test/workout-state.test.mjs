@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {formatRestClock,normalizeRestDuration,normalizeSetCount,restDeadline,secondsRemaining,validSetInput} from '../web/workout_state.mjs';
+import {formatRestClock,normalizeRestDuration,normalizeSet,normalizeSetCount,restDeadline,secondsRemaining,validSetInput} from '../web/workout_state.mjs';
 
 test('set counts stay within the supported range and reject fractions',()=>{
   assert.equal(normalizeSetCount(0),1);
@@ -13,6 +13,11 @@ test('workout input accepts bounded reps and quarter-kilogram increments',()=>{
   assert.equal(validSetInput('reps',2.5),false);
   assert.equal(validSetInput('kg',12.25),true);
   assert.equal(validSetInput('kg',12.1),false);
+});
+
+test('restored set values fall back safely without clearing completion state',()=>{
+  assert.deepEqual(normalizeSet({reps:0,kg:Infinity,done:true},8),{reps:8,kg:0,done:true});
+  assert.deepEqual(normalizeSet({reps:12,kg:20.5,done:'yes'},8),{reps:12,kg:20.5,done:false});
 });
 
 test('rest clock clamps expired deadlines and formats minute boundaries',()=>{

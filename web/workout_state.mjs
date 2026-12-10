@@ -6,6 +6,15 @@ export function normalizeSetCount(value) {
   return Number.isInteger(count) ? Math.max(1, Math.min(MAX_SETS_PER_EXERCISE, count)) : 1;
 }
 
+export function normalizeSet(set, fallbackReps = 1) {
+  const fallback = validSetInput('reps', fallbackReps) ? fallbackReps : 1;
+  return {
+    reps: validSetInput('reps', set?.reps) ? set.reps : fallback,
+    kg: validSetInput('kg', set?.kg) ? set.kg : 0,
+    done: set?.done === true
+  };
+}
+
 export function validSetInput(kind, value) {
   if (!Number.isFinite(value)) return false;
   if (kind === 'reps') return Number.isInteger(value) && value >= 1 && value <= 200;
