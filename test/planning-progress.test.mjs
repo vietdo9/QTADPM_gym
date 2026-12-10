@@ -67,6 +67,17 @@ test('weekly ranges cross month and year boundaries from local Monday through Su
   assert.equal(days.at(-1).title,'Chủ nhật');
 });
 
+test('weekly progress remains finite for an empty plan and logs unscheduled activity',()=>{
+  const today=new Date(2026,11,10,12);
+  const record=session(weekDays(today)[2].key,'rest-day');
+  const result=summarizeWeek([record],[],today);
+  assert.equal(result.scheduled,0);
+  assert.equal(result.completionRate,0);
+  assert.equal(result.missed,0);
+  assert.equal(result.extraWorkouts,1);
+  assert.equal(Number.isFinite(result.completionRate),true);
+});
+
 test('duplicate coach actions share one request and one proposal',async()=>{
   globalThis.location={hash:'#progress'};
   let calls=0,flushes=0,proposal;
