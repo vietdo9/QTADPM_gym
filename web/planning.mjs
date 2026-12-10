@@ -14,6 +14,7 @@ export function readProfile(data) {
 
 export function replacePlanDay(plan,index,draft) {
   if(!Array.isArray(plan)||!Number.isInteger(index)||index<0||index>=plan.length)throw Error('Buổi tập không còn trong giáo án.');
+  if(!draft||typeof draft!=='object'||Array.isArray(draft))throw Error('Kiểm tra tên buổi, ngày tập và các bài bị trùng.');
   const next=plan.map((item,i)=>i===index?{...draft,exercises:Array.isArray(draft?.exercises)?draft.exercises.map(entry=>({...entry})):draft?.exercises}:item).sort((a,b)=>a.day-b.day);
   if(!validPlan(next))throw Error('Kiểm tra tên buổi, ngày tập và các bài bị trùng.');
   return next;

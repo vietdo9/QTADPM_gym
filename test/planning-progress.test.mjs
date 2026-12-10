@@ -26,6 +26,8 @@ test('plan day editor keeps sorted, validated plans and prevents duplicate exerc
   assert.throws(()=>replacePlanDay(plan,0,{...plan[0],day:plan[1].day}),/Kiểm tra/);
   assert.throws(()=>replacePlanDay(plan,0,{...plan[0],exercises:[...plan[0].exercises,plan[0].exercises[0]]}),/Kiểm tra/);
   assert.throws(()=>replacePlanDay(plan,5,plan[0]),/không còn/);
+  assert.throws(()=>replacePlanDay(plan,0,null),/Kiểm tra/);
+  assert.throws(()=>replacePlanDay(null,0,plan[0]),/không còn/);
 });
 
 test('weekly summary counts scheduled training days, volume and out-of-plan sessions',()=>{
