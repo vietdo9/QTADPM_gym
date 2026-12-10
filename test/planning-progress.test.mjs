@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {defaults,defaultPlan,weekDays} from '../web/model.mjs';
+import {readProfile,replacePlanDay} from '../web/planning.mjs';
+import {summarizeWeek} from '../web/progress.mjs';
+
+const session=(date,id,sets=1)=>({id,date,at:`${date}T12:00:00.000Z`,title:'Buổi tập',difficulty:'Vừa',items:[{exercise:'squat',sets:Array.from({length:sets},()=>({reps:10,kg:20}))}]});
+
+test('profile form converts numbers and rejects invalid choices and bounds',()=>{
+  const value=readProfile({...defaults,days:'4',minutes:'45'});
+  assert.equal(value.days,4);
+  assert.equal(value.minutes,45);
+  assert.throws(()=>readProfile({...defaults,days:'0'}),/Kiểm tra/);
+  assert.throws(()=>readProfile({...defaults,gear:'unknown'}),/Kiểm tra/);
+});
+
+test('plan day editor keeps sorted, validated plans and prevents duplicate exercises or dates',()=>{
+  const plan=defaultPlan({...defaults,days:3});
+  const moved={...plan[0],day:6};
+  const updated=replacePlanDay(plan,0,moved);
+  assert.equal(updated[0].day,2);
+  assert.equal(updated.at(-1).day,6);
+  assert.throws(()=>replacePlanDay(plan,0,{...plan[0],day:plan[1].day}),/Kiểm tra/);
+  assert.throws(()=>replacePlanDay(plan,0,{...plan[0],exercises:[...plan[0].exercises,plan[0].exercises[0]]}),/Kiểm tra/);
+  assert.throws(()=>replacePlanDay(plan,5,plan[0]),/không còn/);
+});
+
+test('weekly summary counts scheduled training days, volume and out-of-plan sessions',()=>{
+  const today=new Date(2026,11,10,12);
+  const days=weekDays(today);
+  const plan=[{day:0},{day:2},{day:4}];
+  const history=[session(days[0].key,'monday',2),session(days[3].key,'thursday'),session('2026-11-30','older')];
+  const result=summarizeWeek(history,plan,today);
+  assert.equal(result.totals.workouts,2);
+  assert.equal(result.totals.sets,3);
+  assert.equal(result.totals.reps,30);
+  assert.equal(result.totals.load,600);
+  assert.equal(result.scheduled,3);
+  assert.equal(result.completed,1);
+  assert.equal(result.completionRate,33);
+  assert.equal(result.days[3].scheduled,false);
+  assert.equal(result.records.some(item=>item.id==='older'),false);
+});
