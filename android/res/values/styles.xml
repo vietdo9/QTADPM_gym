@@ -1,0 +1,8 @@
+<resources>
+    <style name="NhipTapTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#101916</item>
+        <item name="android:navigationBarColor">#101916</item>
+        <item name="android:windowBackground">#101916</item>
+        <item name="android:colorAccent">#B4EF83</item>
+    </style>
+</resources>

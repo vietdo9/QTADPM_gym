@@ -4,3 +4,6 @@ data/
 *.log
 coverage/
 android/build/
+android/.build/
+android/release/
+/release/
