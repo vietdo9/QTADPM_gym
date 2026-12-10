@@ -67,6 +67,7 @@ test('history filters validate calendar dates and inclusive boundaries',()=>{
   assert.deepEqual(filterHistory(history,{from:'2026-12-02',to:'2026-12-01'}),[]);
   assert.deepEqual(filterHistory(history,{exercise:'unknown'}),[]);
   assert.deepEqual(filterHistory(null),[]);
+  assert.equal(filterHistory(history,null).length,2);
 });
 
 test('weekly ranges cross month and year boundaries from local Monday through Sunday',()=>{
