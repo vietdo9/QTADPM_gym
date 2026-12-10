@@ -77,3 +77,14 @@ test('coach response is ignored after navigating away from the initiating screen
   assert.equal(proposals,0);
   assert.equal(location.hash,'workout');
 });
+
+test('coach sync failure restores the action and reports a retryable message',async()=>{
+  globalThis.location={hash:'#plan'};
+  const notices=[];
+  const ctx={flush:async()=>{throw Error('offline');},api:async()=>{throw Error('must not call');},setProposal(){},render(){},notify:value=>notices.push(value)};
+  const button={disabled:false,textContent:'Create'};
+  await requestCoach(ctx,'plan',button);
+  assert.equal(button.disabled,false);
+  assert.equal(button.textContent,'Tạo giáo án bằng AI');
+  assert.deepEqual(notices,['offline']);
+});
