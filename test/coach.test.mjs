@@ -52,7 +52,24 @@ test('AI review sends only this week’s selected workout fields and returns a v
   assert.deepEqual(Object.keys(input.sessions[0]),['date','difficulty','items']);
   assert.deepEqual(Object.keys(input.sessions[0].items[0].sets[0]),['reps','kg']);
   assert.equal(JSON.stringify(input).includes('private'),false);
+  assert.equal(input.report.workouts,1);
   assert.match(result.message,/một buổi/);
+});
+
+test('AI review sorts its sample by recency and reports full-week metrics',async()=>{
+  const state=initialState();
+  const day=weekDays()[0].key;
+  state.history=Array.from({length:17},(_,i)=>({date:day,at:`${day}T${String(i).padStart(2,'0')}:00:00.000Z`,difficulty:'Vừa',items:[{exercise:'squat',sets:[{reps:i+1,kg:20}]}]}));
+  let input;
+  await coach('review',state,{key:'mock-key',request:async(url,options)=>{
+    input=JSON.parse(JSON.parse(options.body).input);
+    return response({message:'Tóm tắt 17 buổi.',plan:state.plan});
+  }});
+  assert.equal(input.sessions.length,15);
+  assert.equal(input.sessions[0].items[0].sets[0].reps,17);
+  assert.equal(input.sessions.at(-1).items[0].sets[0].reps,3);
+  assert.equal(input.sessions[0].date,day);
+  assert.deepEqual(input.report,{workouts:17,sets:17,reps:153,load:3060});
 });
 
 test('AI rejects malformed, out-of-equipment and extra-field proposals',async()=>{
