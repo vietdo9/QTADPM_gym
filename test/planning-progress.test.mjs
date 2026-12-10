@@ -67,6 +67,7 @@ test('weekly summary counts scheduled training days, volume and out-of-plan sess
 test('history filters validate calendar dates and inclusive boundaries',()=>{
   const history=[session('2026-12-01','one'),session('2026-12-02','two')];
   assert.deepEqual(filterHistory(history,{from:'2026-12-01',to:'2026-12-01'}).map(item=>item.id),['one']);
+  assert.deepEqual(filterHistory(history).map(item=>item.id),['two','one']);
   assert.deepEqual(filterHistory(history,{from:'2026-02-30'}),[]);
   assert.deepEqual(filterHistory(history,{from:'2026-12-02',to:'2026-12-01'}),[]);
   assert.deepEqual(filterHistory(history,{exercise:'unknown'}),[]);
